@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shop Bug Check: find the bugs losing you orders</title>
+<meta name="description" content="I test small online shops on phone and desktop screens, then send a report with a picture and a fix for each problem.">
+<link rel="icon" href="img/art-215.svg">
+<script>document.documentElement.classList.add('js')</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="base.css"><link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="hero" id="top">
+  <div class="panel">
+    <p class="mark">Shop Bug Check</p>
+    <div class="pitch">
+      <h1 data-rise>Find the bugs losing you orders</h1>
+      <p class="lead" data-rise style="--i:1">I test small online shops on phone and desktop screens, then send you a report with a picture and a fix for each problem.</p>
+      <p data-rise style="--i:2"><a class="button" href="#book">Get a free check</a></p>
+    </div>
+    <div class="play" data-rise style="--i:2">
+      <div class="shop" data-ui aria-label="A sample shop with five bugs">
+        <div class="bar"><b>Neelam Threads</b><button data-bug="cart" class="count">Cart <span>0</span></button></div>
+        <button data-bug="image" class="shot"><img src="img/art-215.svg" width="300" height="360" alt="Indigo cotton kurta"><span class="lost">kurta-front.jpg</span></button>
+        <div class="row"><span>Indigo cotton kurta</span><button data-bug="price" class="price"><span class="bad">₹NaN</span><span class="good">₹1,499</span></button></div>
+        <button data-bug="sizes" class="sizes"><i>S 36</i><i>M 38</i><i>L 40</i><i>XL 42</i></button>
+        <div class="row"><button data-bug="cart" class="add">Add to cart</button><button data-bug="link" class="guide">Size guide</button></div>
+      </div>
+      <p class="say" role="status"><b>This shop has five bugs.</b> Tap one to fix it.</p>
+      <button class="all" type="button">Fix them all</button>
+    </div>
+  </div>
+  <nav class="swatches" aria-label="Main"><a href="#report">The report</a><a href="#cart">The cart test</a><a href="#how">How it works</a><a href="#price">Price</a><a href="#questions">Questions</a></nav>
+</header>
+
+<main>
+<section class="report" id="report">
+  <div class="list">
+    <h2 data-reveal>What the report shows</h2>
+    <div class="names" data-reveal role="group" aria-label="Choose a problem">
+      <button aria-pressed="true" data-img="leaked-text" data-alt="Shop page with a red box around a product priced ₹NaN" data-fact="The price reads ₹NaN. The fix: fill in the missing price, and hide the line when there is none.">Broken prices</button>
+      <button aria-pressed="false" data-img="broken-image" data-alt="Shop page with a red box around a missing product picture" data-fact="The dupatta has no picture, so nobody can see what they would be buying. The fix: upload the file again.">Missing pictures</button>
+      <button aria-pressed="false" data-img="sideways-scroll" data-alt="Product page with a size table running off the phone screen" data-fact="The size table is 246px too wide for the phone, so XL is out of sight. The fix: let the table wrap.">Cut-off pages</button>
+      <button aria-pressed="false" data-img="broken-link" data-alt="Shop menu with a red box around the size guide link" data-fact="The size guide link opens an error page. The fix: restore the page, or point the link somewhere useful.">Dead links</button>
+    </div>
+  </div>
+  <figure class="disc" data-reveal><img id="evidence" src="img/leaked-text.jpg" width="780" height="1120" alt="Shop page with a red box around a product priced ₹NaN"></figure>
+  <p class="fact" id="fact" aria-live="polite" data-reveal>The price reads ₹NaN. The fix: fill in the missing price, and hide the line when there is none.</p>
+  <p class="small note">Pictures from a real report on Neelam Threads, a practice shop I built with bugs in it.</p>
+</section>
+
+<section class="cart" id="cart">
+  <div class="words">
+    <h2 data-reveal>I film your cart at work</h2>
+    <p class="lead" data-reveal>I add one product on a phone-sized screen and open the cart. You get the recording, so there is no arguing about what happened.</p>
+    <p data-reveal>Here the button is pressed and the cart stays empty. The product page itself looks fine, which is why an owner might not notice.</p>
+    <p data-reveal>I never open checkout, place an order or enter payment details.</p>
+  </div>
+  <div class="film" data-reveal><video src="img/cart.webm" poster="img/cart-fails.jpg" width="390" height="844" muted loop playsinline preload="metadata" aria-label="Recording: Add to cart is pressed on a kurta, then the cart page says it is empty"></video><button class="toggle" type="button" hidden>Pause the film</button></div>
+</section>
+
+<section class="how" id="how">
+  <h2 data-reveal>From link to report</h2>
+  <ol class="tiles">
+    <li data-reveal><div class="tile a"><img src="img/art-215.svg" width="300" height="360" alt="" loading="lazy"></div><h3>You send the link</h3><p>And confirm you own the shop, or that its owner has agreed. I need no passwords.</p></li>
+    <li data-reveal><div class="tile b"><img src="img/broken-image.jpg" width="780" height="1120" alt="Practice shop on a phone screen, with a missing picture marked" loading="lazy"></div><h3>I test the shop</h3><p>Up to 12 pages, on phone and desktop screens. Tools look first, then I check each problem by hand.</p></li>
+    <li data-reveal><div class="tile c"><img src="img/report-1.jpg" width="899" height="1273" alt="First page of a report: 4 problems to fix first, 7 to fix soon, 4 to tidy up" loading="lazy"><img src="img/report-3.jpg" width="899" height="1273" alt="Report page showing a broken price and a page that slides sideways" loading="lazy"></div><h3>You get the report</h3><p>A PDF sorted into fix first, fix soon and tidy up. Hand it to whoever runs your site.</p></li>
+  </ol>
+</section>
+
+<section class="price" id="price">
+  <h2 data-reveal>Free for the first three</h2>
+  <div class="ticket" data-reveal>
+    <div class="main"><h3>One shop, one report</h3><ul><li>Up to 12 pages</li><li>Phone and desktop screens</li><li>Cart recording</li><li>PDF with pictures and fixes</li></ul></div>
+    <div class="stub"><p class="sum">₹0</p><p>then ₹4,000 a shop</p><a class="button" href="#book">Get a free check</a></div>
+  </div>
+  <p class="under" data-reveal>In return, I ask the first three shops for honest feedback, and permission to quote it if they are happy. Agencies can send client shops at the same price.</p>
+</section>
+
+<section class="questions" id="questions">
+  <div class="band first"><h2 data-reveal>Fair questions</h2></div>
+  <div class="band"><h3 data-reveal>Will this disturb my shop?</h3><p data-reveal>It opens pages one at a time with a pause between them, like a slow visitor. The cart test adds one product and leaves it there. Your visitor numbers may show a few extra visits.</p></div>
+  <div class="band"><h3 data-reveal>Do you fix the bugs too?</h3><p data-reveal>No. Each problem comes with a suggested fix in plain words, and your developer or agency makes the change.</p></div>
+  <div class="band"><h3 data-reveal>What is not covered?</h3><p data-reveal>Payment, checkout, signed-in pages, emails, Safari, security and full accessibility compliance. The report says so too, and lists any page I could not open.</p></div>
+  <div class="band"><h3 data-reveal>What if you find nothing?</h3><p data-reveal>You get a report that says so, with the pages I checked. No test can prove a shop has no bugs, so I will not claim that.</p></div>
+</section>
+
+<section class="book" id="book">
+  <h2 class="sr-only">Book a free check</h2>
+  <form id="ask">
+    <p class="blank"><label for="shop">Check</label> <input id="shop" name="shop" type="text" inputmode="url" autocomplete="url" autocapitalize="none" spellcheck="false" placeholder="yourshop.in" required> <span>for</span> <button>bugs</button></p>
+    <p id="after" role="status">This opens an email to me with your shop's address filled in. Nothing is sent until you press send.</p>
+  </form>
+</section>
+</main>
+
+<footer>
+  <div class="t say2"><p>I test shops I have permission to test, and nothing else.</p></div>
+  <nav class="t" aria-label="Footer"><a href="#report">The report</a><a href="#cart">The cart test</a><a href="#price">Price</a><a href="#questions">Questions</a></nav>
+  <div class="t word"><p>Shop Bug Check</p></div>
+  <a class="t go" href="#top"><span>Fix the shop again</span><svg viewBox="0 0 60 60" width="60" height="60" aria-hidden="true"><path d="M30 52V10M12 28l18-18 18 18" fill="none" stroke="currentColor" stroke-width="5"/></svg></a>
+</footer>
+<script src="base.js"></script><script src="page.js"></script>
+</body>
+</html>
