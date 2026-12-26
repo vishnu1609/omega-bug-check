@@ -1,7 +1,9 @@
 /* One set of shards that rebuilds itself into a new 3D shape for each part of the page. Plain WebGL2, no library.
    Every [data-shape] element on the page is a stage: the shards stand where it stands and take its shape. */
 (() => {
-const canvas = document.querySelector('#shards'), gl = canvas.getContext('webgl2', { alpha: true, antialias: true, powerPreference: 'high-performance' });
+/* without a graphics chip the processor would draw every shard and starve the page, so those devices get the still beetle */
+const canvas = document.querySelector('#shards'), gl = canvas.getContext('webgl2', { alpha: true, antialias: true, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: true });
+const lost = () => { canvas.remove(); dispatchEvent(new Event('shards-lost')); };
 if (!gl) { canvas.remove(); return; }
 const calm = matchMedia('(prefers-reduced-motion: reduce)'), small = innerWidth < 700, N = small ? 5200 : 8600, F = 14;
 const ICE = [.36, .72, .92], ROSE = [.95, .30, .58], WHITE = [.95, .96, 1], GREY = [.55, .57, .62], DIM = [.30, .32, .37];
@@ -85,7 +87,7 @@ void main(){
   float w=1.-p.z*.27; gl_Position=vec4(uPlace.xy*w+p.xy*uPlace.zw,-p.z*.12*w,w);
 }`, FS = `#version 300 es
 precision mediump float; in vec3 vCol; in float vFade; uniform float uAlpha; out vec4 o; void main(){ o=vec4(vCol,1.)*uAlpha*vFade; }`;
-const prog = gl.createProgram(); for (const [t, s] of [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, FS]]) { const h = gl.createShader(t); gl.shaderSource(h, s); gl.compileShader(h); if (!gl.getShaderParameter(h, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(h)); gl.attachShader(prog, h); } gl.linkProgram(prog); gl.useProgram(prog);
+const prog = gl.createProgram(); for (const [t, s] of [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, FS]]) { const h = gl.createShader(t); gl.shaderSource(h, s); gl.compileShader(h); if (!gl.getShaderParameter(h, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(h)); gl.attachShader(prog, h); } gl.linkProgram(prog); if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { canvas.remove(); return; } gl.useProgram(prog);
 const U = Object.fromEntries(['uT', 'uTime', 'uBoom', 'uShard', 'uRot', 'uLight', 'uPlace', 'uAlpha'].map(n => [n, gl.getUniformLocation(prog, n)]));
 const quad = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, quad); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -.7, 1, -.9, -.6, .9, .8, .7]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
 const sb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, sb); gl.bufferData(gl.ARRAY_BUFFER, seeds, gl.STATIC_DRAW); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 0, 0); gl.vertexAttribDivisor(1, 1);
@@ -117,7 +119,7 @@ let frame = 0; const loop = now => { draw(now); frame = calm.matches && !boom ? 
 document.addEventListener('visibilitychange', () => { if (document.hidden) { cancelAnimationFrame(frame); frame = 0; } else wake(); });
 addEventListener('scroll', wake, { passive: true }); addEventListener('resize', () => { size(); wake(); });
 addEventListener('pointermove', e => { ptr.x = e.clientX / W * 2 - 1; ptr.y = e.clientY / H * 2 - 1; }, { passive: true });
-canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); cancelAnimationFrame(frame); frame = -1; canvas.style.display = 'none'; });
+canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); cancelAnimationFrame(frame); frame = -1; lost(); });
 window.SHARDS = { burst(p = 3.1) { if (!calm.matches) { push = p; wake(); } }, spin(v) { drag += v; } };
 document.fonts.load('900 480px "Barlow Condensed"', '₹0').catch(() => {}).finally(() => { size(); wake(); (window.requestIdleCallback ?? setTimeout)(() => Object.keys(SHAPES).forEach((n, i) => setTimeout(() => { buffer(n); pair = ''; }, i * 60))); });
 })();

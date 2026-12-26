@@ -1,8 +1,3 @@
-/* the address that enquiries go to; it is public once the page is live */
-const CONTACT = 'tvteja016@gmail.com';
-/* WhatsApp number, 10 digits. Empty keeps the button hidden. It is public once the page is live. */
-const WHATSAPP = '9398107672';
-
 const $ = q => document.querySelector(q), $$ = q => [...document.querySelectorAll(q)], root = document.documentElement, quiet = matchMedia('(prefers-reduced-motion: reduce)');
 
 /* headings rise letter by letter; a screen reader still gets the whole sentence */
@@ -23,6 +18,9 @@ addEventListener('pointermove', e => { if (quiet.matches) return; root.style.set
 const tabs = $$('.rail a:not(.logo)'), spots = tabs.map(a => $(a.hash));
 const read = () => { const max = root.scrollHeight - innerHeight; root.style.setProperty('--read', max > 0 ? Math.min(1, scrollY / max) : 0); const at = spots.findIndex(s => { const b = s.getBoundingClientRect(); return b.top < innerHeight * .5 && b.bottom >= innerHeight * .5; }); tabs.forEach((t, i) => { t.classList.toggle('on', i === at); if (i === at) t.setAttribute('aria-current', 'true'); else t.removeAttribute('aria-current'); }); };
 addEventListener('scroll', read, { passive: true }); read();
+
+/* no 3D: a still beetle stands in, and nothing invites a tap that would do nothing */
+const flat = () => { root.classList.add('flat'); $('#bug').disabled = true; $('#bug').setAttribute('aria-hidden', 'true'); }; if (!window.SHARDS) flat(); addEventListener('shards-lost', flat);
 
 /* the beetle: drag to turn, tap to smash */
 const bug = $('#bug'); let from = null, moved = 0, smashed = 0;
@@ -54,20 +52,38 @@ const film = $('.film video'), toggle = $('.toggle'); let wanted = !quiet.matche
 const label = () => { toggle.textContent = wanted ? 'Pause the film' : 'Play the film'; }, run = () => { if (wanted && visible) film.play().catch(() => {}); else film.pause(); }; toggle.hidden = false; label();
 new IntersectionObserver(([e]) => { visible = e.isIntersecting; run(); }).observe(film); toggle.addEventListener('click', () => { wanted = !wanted; label(); run(); });
 
-/* the enquiry is an ordinary email, so the page stores nothing */
-document.querySelector('#ask').addEventListener('submit', e => {
-  e.preventDefault(); const after = document.querySelector('#after'), shop = new FormData(e.target).get('shop').trim();
-  if (CONTACT.endsWith('@example.com')) { after.textContent = 'This page is not live yet: its owner still has to add a contact address.'; return; }
-  location.href = `mailto:${CONTACT}?subject=${encodeURIComponent(`Free check: ${shop}`)}&body=${encodeURIComponent(`Hi,\n\nPlease check my shop: ${shop}\n\nI own this shop, or its owner has agreed to the check: (yes / no)\nAnything that worries you about it:\n`)}`;
-  after.textContent = `Your email app should be open. Press send there to finish. If it did not open, write to ${CONTACT}.`;
-});
+/* ── the enquiry: WhatsApp first, email second, copy when no app opens. The page itself stores and sends nothing. ── */
+const shop = $('#shop'), mine = $('#mine'), chat = $('#wa'), mail = $('#mail'), after = $('#after'), message = $('#message'), CHAT = chat.href, MAIL = mail.getAttribute('href');
 
-/* the same enquiry as a WhatsApp chat; the button only appears when a full Indian number is set */
-const wa = document.querySelector('#wa'), number = WHATSAPP.replace(/\D/g, '').replace(/^(?:91|0)(?=\d{10}$)/, '');
-if (/^[6-9]\d{9}$/.test(number)) {
-  wa.hidden = false; document.querySelector('#after').textContent = 'Both buttons open a message to me with your shop\'s address filled in. Nothing is sent until you press send.';
-  wa.addEventListener('click', () => {
-    const form = document.querySelector('#ask'); if (!form.reportValidity()) return;
-    location.href = `https://wa.me/91${number}?text=${encodeURIComponent(`Hi, please check my shop: ${new FormData(form).get('shop').trim()}. I own it, or its owner has agreed.`)}`;
-  });
+/* returns { ok: 'yourshop.in' } or { bad: 'what to do about it' } */
+function readShop(typed) {
+  const t = typed.trim(), odd = { bad: 'That does not look like a shop address. Type it like this: yourshop.in' };
+  if (!t) return { bad: 'Type your shop\'s address first, like yourshop.in' };
+  if (/^[^\s/@]+@[^\s/@]+\.[^\s/@]+$/.test(t)) return { bad: 'That is an email address. I need your shop\'s address, like yourshop.in' };
+  if (/\s/.test(t)) return { bad: 'A shop address has no spaces. Type it like this: yourshop.in' };
+  if (/^[a-z][a-z\d+.-]*:/i.test(t) && !/^https?:\/\/[^/]/i.test(t) && !/^[^/:]+\.[^/:]+:\d+/.test(t)) return odd;
+  const u = URL.parse ? URL.parse(/^https?:/i.test(t) ? t : `https://${t}`) : (() => { try { return new URL(/^https?:/i.test(t) ? t : `https://${t}`); } catch { return null; } })();
+  if (!u || u.username || u.password) return odd;
+  const host = u.hostname.replace(/\.$/, ''), parts = host.split('.');
+  if (parts.length < 2 || host.length > 253 || !parts.every(p => /^[a-z\d](?:[a-z\d-]{0,61}[a-z\d])?$/.test(p)) || !/^(?:[a-z]{2,}|xn--[a-z\d-]+)$/.test(parts.at(-1)) || (parts.length === 2 && parts[0] === 'www') || /^(?:localhost|local|test|example|invalid|internal)$/.test(parts.at(-1))) return odd;
+  return { ok: host + (u.port ? `:${u.port}` : '') + u.pathname.replace(/\/$/, '') };
 }
+const words = s => `Hi, please check my shop: ${s}\n\nI own this shop, or its owner has said yes to this check.`;
+const mark = (field, text) => { const p = $(`#${field.id}-bad`); if (p.textContent !== text) p.textContent = text; if (text) field.setAttribute('aria-invalid', 'true'); else field.removeAttribute('aria-invalid'); };
+/* checks both answers, shows every problem, and puts the visitor at the first one */
+function ready() {
+  const r = readShop(shop.value), said = mine.checked; mark(shop, r.bad ?? ''); mark(mine, said ? '' : 'Please tick this. I only test a shop when its owner agrees.');
+  if (r.bad || !said) { (r.bad ? shop : mine).focus(); return null; } return words(r.ok);
+}
+const tell = text => { const p = document.createElement('p'); p.textContent = text; after.replaceChildren(p); };
+shop.addEventListener('input', () => { if (shop.hasAttribute('aria-invalid') && readShop(shop.value).ok) mark(shop, ''); }); mine.addEventListener('change', () => { if (mine.checked) mark(mine, ''); });
+/* real links, so the phone itself opens the app; the message is added just before the tap goes through */
+chat.addEventListener('click', e => { const m = ready(); if (!m) return e.preventDefault(); chat.href = `${CHAT}?text=${encodeURIComponent(m)}`; tell('WhatsApp should be open. Press send there to finish. If it did not open, copy the message and send it to me yourself.'); });
+mail.addEventListener('click', e => { const m = ready(); if (!m) return e.preventDefault(); mail.href = `${MAIL}?subject=${encodeURIComponent('Free shop check')}&body=${encodeURIComponent(m.replace(/\n/g, '\r\n'))}`; tell('Your email app should be open. Press send there to finish. If it did not open, copy the message and send it to me yourself.'); });
+$('#ask').addEventListener('submit', e => { e.preventDefault(); chat.click(); });
+$('#copy').addEventListener('click', async () => {
+  const m = ready(); if (!m) return; let done = false; message.value = m;
+  try { await navigator.clipboard.writeText(m); done = true; } catch { message.hidden = false; message.select(); try { done = document.execCommand('copy'); } catch { /* shown for copying by hand */ } }
+  message.hidden = done; tell(done ? 'Copied. Paste it into WhatsApp or an email to me, using the details below.' : 'Your phone did not let me copy. Press and hold the message below to copy it.');
+});
+window.READY = true;
