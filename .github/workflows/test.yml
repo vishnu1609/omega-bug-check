@@ -14,9 +14,8 @@ jobs:
         with: { node-version: 24, cache: npm }
       - run: npm ci
       - run: npx playwright install --with-deps ${{ matrix.browser }}
-      - run: sudo apt-get install -y libegl1 libgl1-mesa-dri
-        if: ${{ matrix.browser == 'firefox' }} # software 3D, as these machines have no graphics chip
-      - run: npx playwright test --project ${{ matrix.browser }}
+      # Firefox on Linux draws 3D only in a real window, so it gets a virtual screen
+      - run: ${{ matrix.browser == 'firefox' && 'xvfb-run --auto-servernum' || '' }} npx playwright test --project ${{ matrix.browser }} ${{ matrix.browser == 'firefox' && '--headed' || '' }}
       - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with: { name: "report-${{ matrix.browser }}", path: playwright-report, retention-days: 14 }
