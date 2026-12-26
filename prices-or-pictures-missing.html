@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; media-src 'self'; font-src 'self'; connect-src 'self' https://*.goatcounter.com; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#050506">
+<title>Prices or pictures missing in your shop: causes and fixes</title>
+<meta name="description" content="Why an online shop shows ₹NaN, ₹0 or an empty picture box, how to find every product that has it, and how to fix it.">
+<link rel="canonical" href="https://vishnu1609.github.io/omega-bug-check/prices-or-pictures-missing.html">
+<meta property="og:type" content="article"><meta property="og:site_name" content="Omega Bug Check"><meta property="og:locale" content="en_IN"><meta property="og:url" content="https://vishnu1609.github.io/omega-bug-check/prices-or-pictures-missing.html">
+<meta property="og:title" content="Prices or pictures missing in your shop: causes and fixes"><meta property="og:description" content="Why an online shop shows ₹NaN, ₹0 or an empty picture box, how to find every product that has it, and how to fix it.">
+<meta property="og:image" content="https://vishnu1609.github.io/omega-bug-check/img/share-prices-or-pictures-missing.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Prices or pictures missing"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="img/icon.svg"><link rel="preload" href="fonts/barlow-900.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="fonts/fonts.css"><link rel="stylesheet" href="guide.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Prices or pictures missing", "description": "Why an online shop shows ₹NaN, ₹0 or an empty picture box, how to find every product that has it, and how to fix it.", "inLanguage": "en-IN", "image": "https://vishnu1609.github.io/omega-bug-check/img/share-prices-or-pictures-missing.jpg", "url": "https://vishnu1609.github.io/omega-bug-check/prices-or-pictures-missing.html", "author": {"@type": "Person", "name": "Vishnu"}, "publisher": {"@type": "Organization", "name": "Omega Bug Check", "url": "https://vishnu1609.github.io/omega-bug-check/"}}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the main part</a>
+<header class="top"><a class="logo" href="./" aria-label="OBC, Omega Bug Check home page">OBC</a><a class="btn" href="./#book">Check my shop</a></header>
+<main id="main" tabindex="-1">
+<section class="hero"><div class="copy"><h1>Prices or pictures missing</h1><p class="lead">A product with no price or no picture is hard to trust. Here is how to find them all, and what usually causes them.</p><a class="btn" href="#check">Check it yourself</a></div>
+<figure class="show"><div class="face"><img src="img/leaked-text.webp" width="780" height="1120" alt="Shop page with a red box around a product priced ₹NaN"></div><figcaption>A price that reads ₹NaN. From a practice shop I built, not a customer.</figcaption></figure></section>
+<section class="checks" id="check"><h2>Check it yourself</h2><ol><li>Open every list page and scroll slowly to the end. Look for empty boxes, ₹0, ₹NaN and products with no price.</li><li>Open a product and choose each size and colour. The price and picture can break for just one of them.</li><li>Compare the price on the list, on the product page and in the cart. All three should match.</li><li>Look on a phone and on a computer, in a private window. Your own browser may be showing saved pictures.</li></ol></section>
+<section class="causes"><h2>What usually causes it</h2>
+<article class="cause"><h3>₹NaN: the shop tried to do maths on words</h3><div><p><b>How to tell:</b> NaN means "not a number". The price is often empty, or was typed with a comma or a ₹ sign where the shop expects digits only.</p><p><b>The fix:</b> Type the price again as plain digits, like 1499. Ask your developer to hide the price line when there is no price.</p></div></article>
+<article class="cause"><h3>₹0 or no price for one size</h3><div><p><b>How to tell:</b> The product looks fine until you choose that size.</p><p><b>The fix:</b> Fill in the price for every size and colour, not only the first.</p></div></article>
+<article class="cause"><h3>The picture was deleted or renamed</h3><div><p><b>How to tell:</b> Open the picture in a new tab. If you get an error page, the file is not there.</p><p><b>The fix:</b> Upload it again from the product page. On many servers Kurta.jpg and kurta.jpg are two different files, so the name must match exactly.</p></div></article>
+<article class="cause"><h3>The photo is a type some browsers cannot show</h3><div><p><b>How to tell:</b> It shows on your iPhone but not on other devices. iPhones often save photos as HEIC.</p><p><b>The fix:</b> Save the photo as JPG or WebP, then upload that.</p></div></article>
+<article class="cause"><h3>The picture is too big</h3><div><p><b>How to tell:</b> It appears, but only after many seconds on mobile data.</p><p><b>The fix:</b> Make it smaller before you upload it. A phone does not need a photo straight from the camera.</p></div></article>
+</section>
+<section class="tell"><h2>Send this to your developer</h2><blockquote><p>Some products on our shop have no price or no picture. These are the ones I found: [links].</p><p>For [product], choosing [size or colour] shows [₹NaN, ₹0 or an empty box].</p><p>Please fix these, then check every other product for an empty price or a picture that does not open.</p></blockquote></section>
+<section class="end"><div><h2>Want me to look?</h2><p>I test small online shops on phone and desktop screen sizes, then send a report with a picture and a suggested fix for each problem. I only test a shop when its owner agrees.</p><a class="btn" href="./#book">Check my shop</a></div><img src="img/beetle.webp" width="420" height="420" alt="" loading="lazy"></section>
+</main>
+<footer><a href="./">Omega Bug Check</a><a href="add-to-cart-not-working.html">Add to cart not working</a><a href="shop-looks-broken-on-phones.html">Shop looks broken on phones</a><a href="terms.html">Privacy and terms</a></footer>
+<script src="settings.js"></script><script src="count.js"></script>
+</body>
+</html>

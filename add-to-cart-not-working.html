@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; media-src 'self'; font-src 'self'; connect-src 'self' https://*.goatcounter.com; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#050506">
+<title>Add to cart not working: how to check it and fix it</title>
+<meta name="description" content="How to check your shop's Add to cart button in a few minutes, the usual reasons it fails, and what to tell your developer.">
+<link rel="canonical" href="https://vishnu1609.github.io/omega-bug-check/add-to-cart-not-working.html">
+<meta property="og:type" content="article"><meta property="og:site_name" content="Omega Bug Check"><meta property="og:locale" content="en_IN"><meta property="og:url" content="https://vishnu1609.github.io/omega-bug-check/add-to-cart-not-working.html">
+<meta property="og:title" content="Add to cart not working: how to check it and fix it"><meta property="og:description" content="How to check your shop's Add to cart button in a few minutes, the usual reasons it fails, and what to tell your developer.">
+<meta property="og:image" content="https://vishnu1609.github.io/omega-bug-check/img/share-add-to-cart-not-working.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Add to cart not working"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="img/icon.svg"><link rel="preload" href="fonts/barlow-900.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="fonts/fonts.css"><link rel="stylesheet" href="guide.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Add to cart not working", "description": "How to check your shop's Add to cart button in a few minutes, the usual reasons it fails, and what to tell your developer.", "inLanguage": "en-IN", "image": "https://vishnu1609.github.io/omega-bug-check/img/share-add-to-cart-not-working.jpg", "url": "https://vishnu1609.github.io/omega-bug-check/add-to-cart-not-working.html", "author": {"@type": "Person", "name": "Vishnu"}, "publisher": {"@type": "Organization", "name": "Omega Bug Check", "url": "https://vishnu1609.github.io/omega-bug-check/"}}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the main part</a>
+<header class="top"><a class="logo" href="./" aria-label="OBC, Omega Bug Check home page">OBC</a><a class="btn" href="./#book">Check my shop</a></header>
+<main id="main" tabindex="-1">
+<section class="hero"><div class="copy"><h1>Add to cart not working</h1><p class="lead">If the button fails, the order is lost and nobody tells you. Here is how to check it yourself, and what usually causes it.</p><a class="btn" href="#check">Check it yourself</a></div>
+<figure class="show"><div class="face film"><video poster="img/cart-fails.webp" width="390" height="844" controls muted playsinline preload="metadata" aria-label="Recording: Add to cart is pressed on a kurta, then the cart page says it is empty"><source src="img/cart.mp4" type="video/mp4"><source src="img/cart.webm" type="video/webm"></video></div><figcaption>The button is pressed, and the cart stays empty. From a practice shop I built, not a customer.</figcaption></figure></section>
+<section class="checks" id="check"><h2>Check it yourself</h2><ol><li>Open your shop on your phone in a private window, so it treats you as a new visitor.</li><li>Open a product with sizes. Press Add to cart without choosing one. Does the page tell you to choose?</li><li>Choose a size, press again and open the cart. Check the product, size, price and number.</li><li>Try a product that is sold out. The button should say so.</li><li>Do it once more in another browser, and once on mobile data instead of Wi-Fi.</li></ol></section>
+<section class="causes"><h2>What usually causes it</h2>
+<article class="cause"><h3>A choice is missing, and the page does not say so</h3><div><p><b>How to tell:</b> The button does nothing until a size or colour is chosen.</p><p><b>The fix:</b> Show a short message next to the button, such as "Choose a size first".</p></div></article>
+<article class="cause"><h3>A new app, plugin or theme change broke it</h3><div><p><b>How to tell:</b> It worked last week, and something was added or updated since.</p><p><b>The fix:</b> Switch off the newest change on a test copy of the shop, then try the button again. Repeat with the next one until it works.</p></div></article>
+<article class="cause"><h3>The cart page is an old saved copy</h3><div><p><b>How to tell:</b> The button works, but the cart looks empty until you reload the page.</p><p><b>The fix:</b> Tell your caching plugin or host never to save the cart page. WooCommerce says to leave out Cart, Checkout and My Account: <a href="https://woocommerce.com/document/configuring-caching-plugins/" rel="noopener">its caching guide</a>.</p></div></article>
+<article class="cause"><h3>It worked, but nothing showed</h3><div><p><b>How to tell:</b> The product is in the cart, but the page looked the same after the press. Buyers press again and get two.</p><p><b>The fix:</b> Change the button to "Added" for a moment, and update the number on the cart.</p></div></article>
+<article class="cause"><h3>Something is lying on top of the button</h3><div><p><b>How to tell:</b> It fails only on phones. A chat bubble, cookie bar or offer strip sits over it.</p><p><b>The fix:</b> Move that thing, or leave space for it under the button.</p></div></article>
+</section>
+<section class="tell"><h2>Send this to your developer</h2><blockquote><p>Add to cart fails on our shop. I tried it on [phone and browser], on this product: [link].</p><p>I chose [size], pressed the button and [what happened]. It last worked on [date], and since then we changed [app, plugin or theme].</p><p>Please check it in a private window, and look for red errors in the browser console when the button is pressed.</p></blockquote></section>
+<section class="end"><div><h2>Want me to look?</h2><p>I test small online shops on phone and desktop screen sizes, then send a report with a picture and a suggested fix for each problem. I only test a shop when its owner agrees.</p><a class="btn" href="./#book">Check my shop</a></div><img src="img/beetle.webp" width="420" height="420" alt="" loading="lazy"></section>
+</main>
+<footer><a href="./">Omega Bug Check</a><a href="prices-or-pictures-missing.html">Prices or pictures missing</a><a href="shop-looks-broken-on-phones.html">Shop looks broken on phones</a><a href="terms.html">Privacy and terms</a></footer>
+<script src="settings.js"></script><script src="count.js"></script>
+</body>
+</html>

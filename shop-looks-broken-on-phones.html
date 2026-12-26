@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; media-src 'self'; font-src 'self'; connect-src 'self' https://*.goatcounter.com; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#050506">
+<title>Shop looks broken on phones: how to check it and fix it</title>
+<meta name="description" content="How to check your online shop on a phone, why pages slide sideways or get cut off, and what to tell your developer.">
+<link rel="canonical" href="https://vishnu1609.github.io/omega-bug-check/shop-looks-broken-on-phones.html">
+<meta property="og:type" content="article"><meta property="og:site_name" content="Omega Bug Check"><meta property="og:locale" content="en_IN"><meta property="og:url" content="https://vishnu1609.github.io/omega-bug-check/shop-looks-broken-on-phones.html">
+<meta property="og:title" content="Shop looks broken on phones: how to check it and fix it"><meta property="og:description" content="How to check your online shop on a phone, why pages slide sideways or get cut off, and what to tell your developer.">
+<meta property="og:image" content="https://vishnu1609.github.io/omega-bug-check/img/share-shop-looks-broken-on-phones.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Shop looks broken on phones"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="img/icon.svg"><link rel="preload" href="fonts/barlow-900.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="fonts/fonts.css"><link rel="stylesheet" href="guide.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Shop looks broken on phones", "description": "How to check your online shop on a phone, why pages slide sideways or get cut off, and what to tell your developer.", "inLanguage": "en-IN", "image": "https://vishnu1609.github.io/omega-bug-check/img/share-shop-looks-broken-on-phones.jpg", "url": "https://vishnu1609.github.io/omega-bug-check/shop-looks-broken-on-phones.html", "author": {"@type": "Person", "name": "Vishnu"}, "publisher": {"@type": "Organization", "name": "Omega Bug Check", "url": "https://vishnu1609.github.io/omega-bug-check/"}}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the main part</a>
+<header class="top"><a class="logo" href="./" aria-label="OBC, Omega Bug Check home page">OBC</a><a class="btn" href="./#book">Check my shop</a></header>
+<main id="main" tabindex="-1">
+<section class="hero"><div class="copy"><h1>Shop looks broken on phones</h1><p class="lead">A page can look right on your computer and be cut off on a phone. Here is how to see what your buyers see.</p><a class="btn" href="#check">Check it yourself</a></div>
+<figure class="show"><div class="face"><img src="img/sideways-scroll.webp" width="780" height="1120" alt="Product page with a size table running off the phone screen"></div><figcaption>The size table runs off the screen, so XL is out of sight. From a practice shop I built, not a customer.</figcaption></figure></section>
+<section class="checks" id="check"><h2>Check it yourself</h2><ol><li>On a phone, open your home page, a product and the cart. On each, try to slide the page sideways. It should not move.</li><li>Try every button with your thumb. Can you press each one without hitting the next?</li><li>Close every pop-up. Is the cross on the screen, and easy to press?</li><li>Make the text larger in your phone settings and look again. Nothing should overlap.</li><li>No small phone? In Chrome on a computer, open the developer tools and choose a phone size. It is close, but not the same as a real phone.</li></ol></section>
+<section class="causes"><h2>What usually causes it</h2>
+<article class="cause"><h3>The page was never told to fit a phone</h3><div><p><b>How to tell:</b> Everything is tiny, like a computer page seen from far away.</p><p><b>The fix:</b> Your developer adds this line to the head of every page: <code>&lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;</code></p></div></article>
+<article class="cause"><h3>One thing is wider than the screen</h3><div><p><b>How to tell:</b> The page slides sideways. It is often a size table, a banner or one very long word.</p><p><b>The fix:</b> Let the table wrap or scroll inside its own box, and let pictures shrink to the screen.</p></div></article>
+<article class="cause"><h3>A pop-up is bigger than the screen</h3><div><p><b>How to tell:</b> You cannot reach its cross, so the shop is stuck behind it.</p><p><b>The fix:</b> Make it smaller on phones and keep the cross in view, or do not show it on phones.</p></div></article>
+<article class="cause"><h3>Something covers the button</h3><div><p><b>How to tell:</b> A chat bubble or cookie bar sits over Add to cart.</p><p><b>The fix:</b> Move it, or leave space for it at the bottom of the page.</p></div></article>
+<article class="cause"><h3>The words are inside a picture</h3><div><p><b>How to tell:</b> The banner is readable on a computer and too small on a phone.</p><p><b>The fix:</b> Put the words on the page as real text, or make a second banner for phones.</p></div></article>
+</section>
+<section class="tell"><h2>Send this to your developer</h2><blockquote><p>Our shop does not fit phones. I used [phone model and browser] on this page: [link].</p><p>What I saw: [the page slides sideways, a button is covered, a pop-up cannot be closed].</p><p>Please check the home page, a product, the cart and the menu at 360 pixels wide, and with larger text switched on.</p></blockquote></section>
+<section class="end"><div><h2>Want me to look?</h2><p>I test small online shops on phone and desktop screen sizes, then send a report with a picture and a suggested fix for each problem. I only test a shop when its owner agrees.</p><a class="btn" href="./#book">Check my shop</a></div><img src="img/beetle.webp" width="420" height="420" alt="" loading="lazy"></section>
+</main>
+<footer><a href="./">Omega Bug Check</a><a href="add-to-cart-not-working.html">Add to cart not working</a><a href="prices-or-pictures-missing.html">Prices or pictures missing</a><a href="terms.html">Privacy and terms</a></footer>
+<script src="settings.js"></script><script src="count.js"></script>
+</body>
+</html>

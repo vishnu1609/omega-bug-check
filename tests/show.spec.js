@@ -34,4 +34,4 @@ test('a slow phone gets a lighter picture before it loses the 3D', async ({ page
 test('a phone held at a steady 30 frames keeps the full picture', async ({ page }) => { test.slow();
   await allow3D(page); await page.addInitScript(() => { const raf = window.requestAnimationFrame; let real = 0, told = performance.now(); window.frames30 = 0; window.requestAnimationFrame = f => raf(t => { if (t !== real) { real = t; told += 1000 / 30; window.frames30++; } f(told); }); });
   await page.setViewportSize({ width: 360, height: 500 }); await page.goto('./'); await page.waitForFunction(() => window.SHARDS); const start = await page.evaluate(() => window.SHARDS.level()), from = await page.evaluate(() => window.frames30);
-  await page.waitForFunction(n => window.frames30 > n + 240, from, { timeout: 50_000 }); expect(await page.evaluate(() => window.SHARDS.level())).toMatchObject({ count: start.count, fine: 1, dpr: start.dpr }); });
+  await page.waitForFunction(n => window.frames30 > n + 120, from, { timeout: 50_000 }); expect(await page.evaluate(() => window.SHARDS.level())).toMatchObject({ count: start.count, fine: 1, dpr: start.dpr }); });

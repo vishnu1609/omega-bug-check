@@ -6,4 +6,6 @@ window.SETTINGS = {
   photo: '',
   /* Languages visitors can choose, besides English. Add 'te' for Telugu or 'hi' for Hindi only after a native speaker has checked lang/te.js or lang/hi.js. */
   languages: [],
+  /* Your GoatCounter code, the first part of CODE.goatcounter.com. Empty counts nothing. Before you fill it, the privacy page must say that visits are counted: ask Claude to add that. */
+  counter: '',
 };

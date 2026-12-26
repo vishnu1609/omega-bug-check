@@ -1,0 +1,27 @@
+import { expect, test } from '@playwright/test';
+
+/* being found: search details, share previews, the help pages and the visit counter */
+const HOME = 'https://vishnu1609.github.io/omega-bug-check/', GUIDES = ['add-to-cart-not-working.html', 'prices-or-pictures-missing.html', 'shop-looks-broken-on-phones.html'];
+const meta = (page, q) => page.locator(`meta[${q}]`).getAttribute('content');
+
+test('the site map lists every page, and nothing else', async ({ request }) => { const xml = await (await request.get('sitemap.xml')).text(), found = [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map(m => m[1]); expect(found.sort()).toEqual(['', 'sample/', 'terms.html', ...GUIDES].map(p => HOME + p).sort()); for (const u of found) expect((await request.get(u.replace(HOME, './'))).status(), u).toBe(200); });
+for (const path of ['', 'sample/', 'terms.html', ...GUIDES]) test(`one true address: ${path || 'home'}`, async ({ page }) => { await page.goto('./' + path); await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', HOME + path); await expect(page.locator('meta[name=robots]')).toHaveCount(0); });
+for (const path of ['', ...GUIDES]) test(`a share preview WhatsApp can show: ${path || 'home'}`, async ({ page, request }) => {
+  await page.goto('./' + path); expect(await meta(page, 'property="og:url"')).toBe(HOME + path); expect((await meta(page, 'name=description')).length).toBeLessThan(165); expect((await page.title()).length).toBeLessThan(66);
+  const url = await meta(page, 'property="og:image"'), r = await request.get(url.replace(HOME, './')); expect(r.status()).toBe(200); expect((await r.body()).length).toBeLessThan(300_000);
+  expect(await page.evaluate(async src => { const i = new Image(); i.src = src; await i.decode(); return [i.naturalWidth, i.naturalHeight]; }, new URL(url.replace(HOME, './'), page.url()).href)).toEqual([1200, 630]); });
+test('the details for search engines are valid and claim no reviews', async ({ page }) => { for (const p of ['./', ...GUIDES]) { await page.goto(p); const d = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent()); expect(d['@context']).toBe('https://schema.org'); expect(JSON.stringify(d)).not.toMatch(/rating|review/i); } await page.goto('./'); const d = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent()); expect(await page.locator('#cost').innerText()).toContain('\u20b9' + Number(d.offers.price).toLocaleString('en-IN')); expect((await page.locator('.me b').first().innerText()).replace(/ /g, '')).toBe(d.provider.telephone); });
+for (const path of GUIDES) test(`help page works and leads to the form: ${path}`, async ({ page }) => {
+  await page.goto(path); await expect(page.locator('h1')).toHaveCount(1); expect(await page.locator('.checks li').count()).toBeGreaterThan(3); expect(await page.locator('.cause').count()).toBeGreaterThan(3); await expect(page.getByText('not a customer')).toBeVisible();
+  for (const a of await page.locator('.btn, .logo, footer a').all()) expect((await a.boundingBox()).height).toBeGreaterThanOrEqual(47.9);
+  await page.locator('.end .btn').click(); await expect(page.locator('#shop')).toBeInViewport(); });
+test('the home page leads to all three help pages', async ({ page }) => { await page.goto('./'); for (const p of GUIDES) await expect(page.locator(`footer a[href="${p}"]`)).toBeVisible(); });
+
+const counted = async (page, counter) => { const sent = []; await page.route('**/settings.js', r => r.fulfill({ contentType: 'text/javascript', body: `window.SETTINGS = { freeUsed: 0, photo: '', languages: [], counter: '${counter}' };` })); await page.addInitScript(() => { window.sent = []; navigator.sendBeacon = u => { window.sent.push(String(u)); return true; }; window.open = () => null; }); return sent; };
+test('no code: nothing is counted', async ({ page }) => { await counted(page, ''); await page.goto('./'); await page.locator('#copy').click(); expect(await page.evaluate(() => window.sent)).toEqual([]); });
+test('with a code: one visit and one press, and never the shop address or a cookie', async ({ page, context }) => {
+  await counted(page, 'obc-test'); await context.route('https://wa.me/**', r => r.fulfill({ body: '' })); await page.goto('./?from=a-friend'); const sent = () => page.evaluate(() => window.sent.map(u => Object.fromEntries(new URL(u).searchParams)));
+  expect(await sent()).toHaveLength(1); expect((await sent())[0].p).toBe('/omega-bug-check/'); await page.locator('#wa').click(); expect(await sent()).toHaveLength(1); /* no address typed, so no enquiry */
+  await page.locator('#shop').fill('secret-shop.in'); await page.locator('#mine').check(); await page.locator('#wa').click(); await expect.poll(sent).toHaveLength(2); expect((await sent())[1]).toMatchObject({ p: 'ask-on-whatsapp', e: 'true' }); expect(await page.evaluate(() => window.sent.join())).not.toMatch(/secret|a-friend/); expect(await context.cookies()).toEqual([]); });
+test('the counter is allowed through, and only there', async ({ page }) => { for (const p of ['./', ...GUIDES]) { await page.goto(p); const csp = await meta(page, 'http-equiv="Content-Security-Policy"'); expect(csp.match(/https:\/\/[^ ;]+/g)).toEqual(['https://*.goatcounter.com']); } });
+test('counting is on only when the privacy page says so', async ({ page }) => { await page.goto('./'); const on = await page.evaluate(() => !!window.SETTINGS.counter); await page.goto('terms.html'); expect(/GoatCounter/.test(await page.locator('main').innerText())).toBe(on); });
