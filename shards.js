@@ -1,0 +1,123 @@
+/* One set of shards that rebuilds itself into a new 3D shape for each part of the page. Plain WebGL2, no library.
+   Every [data-shape] element on the page is a stage: the shards stand where it stands and take its shape. */
+(() => {
+const canvas = document.querySelector('#shards'), gl = canvas.getContext('webgl2', { alpha: true, antialias: true, powerPreference: 'high-performance' });
+if (!gl) { canvas.remove(); return; }
+const calm = matchMedia('(prefers-reduced-motion: reduce)'), small = innerWidth < 700, N = small ? 5200 : 8600, F = 14;
+const ICE = [.36, .72, .92], ROSE = [.95, .30, .58], WHITE = [.95, .96, 1], GREY = [.55, .57, .62], DIM = [.30, .32, .37];
+const { sin, cos, PI, random, hypot, abs, min, max } = Math, mix = (a, b, t) => a + (b - a) * t, clamp = (v, a = 0, b = 1) => min(b, max(a, v)), ease = t => t * t * (3 - 2 * t);
+const unit = v => { const l = hypot(...v) || 1; return v.map(x => x / l); };
+
+/* ── shapes: a list of [weight, maker]; a maker returns one shard {p, n, c, s, leg} or null to try again ── */
+const ball = (c, r, colour, keep = () => true, s = 1) => () => { const u = random() * 2 - 1, a = random() * PI * 2, q = Math.sqrt(1 - u * u), d = [q * cos(a), q * sin(a), u], p = d.map((v, i) => c[i] + v * r[i]); return keep(p, d) ? { p, n: unit(d.map((v, i) => v / r[i])), c: typeof colour === 'function' ? colour(p, d) : colour, s } : null; };
+const tube = (pts, r, colour, leg = [0, 0, 0, 0], s = .8) => { const seg = pts.slice(1).map((b, i) => [pts[i], b, hypot(...b.map((v, k) => v - pts[i][k]))]), total = seg.reduce((a, x) => a + x[2], 0); return () => { let d = random() * total, k = 0; while (k < seg.length - 1 && d > seg[k][2]) d -= seg[k++][2]; const [a, b, l] = seg[k], t = clamp(d / l), ax = unit(b.map((v, i) => v - a[i])), v = unit([random() - .5, random() - .5, random() - .5]), dot = v.reduce((x, y, i) => x + y * ax[i], 0), n = unit(v.map((x, i) => x - dot * ax[i])); return { p: a.map((x, i) => mix(x, b[i], t) + n[i] * r), n, c: colour, s, leg }; }; };
+const slab = (x, y, w, h, z, d, colour, s = 1) => () => { const A = w * h, B = d * (w + h) * 2, k = random() * (A * 2 + B); let p, n; if (k < A * 2) { const f = k < A * 1.6 ? 1 : -1; p = [x + (random() - .5) * w, y + (random() - .5) * h, z + f * d / 2]; n = [0, 0, f]; } else if (random() < w / (w + h)) { const f = random() < .5 ? 1 : -1; p = [x + (random() - .5) * w, y + f * h / 2, z + (random() - .5) * d]; n = [0, f, 0]; } else { const f = random() < .5 ? 1 : -1; p = [x + f * w / 2, y + (random() - .5) * h, z + (random() - .5) * d]; n = [f, 0, 0]; } return { p, n, c: colour, s }; };
+
+function beetle() {
+  const out = [], both = f => [-1, 1].forEach(f);
+  /* wing cases: ridged, split down the middle, with markings the shards leave open */
+  out.push([46, ball([0, -.30, 0], [.54, .76, .36], p => { const a = abs(p[0]), y = p[1]; if (hypot(a - .27, (y + .02) * .9) < .115 || hypot(a - .25, (y + .52) * .9) < .10) return ICE; return random() < .22 ? GREY : WHITE; }, p => p[2] > -.04 && abs(p[0]) > .018 && sin(p[0] * 46) > -.72 && p[1] < .32)]);
+  out.push([13, ball([0, .47, 0], [.43, .25, .29], () => random() < .3 ? GREY : WHITE, p => p[2] > -.05 && abs(p[1] - .43 - p[0] * p[0] * .5) > .012)]);
+  out.push([6, ball([0, .76, -.01], [.25, .17, .19], () => random() < .4 ? DIM : GREY, p => p[2] > -.06)]);
+  both(k => {
+    out.push([3, ball([k * .205, .82, .07], [.085, .085, .085], ROSE, undefined, .62)]);
+    out.push([1.6, tube([[k * .09, .89, .03], [k * .19, 1.02, .04], [k * .16, 1.14, .02], [k * .04, 1.19, 0]], .026, WHITE, undefined, .6)]);
+    out.push([1.5, tube([[k * .15, .87, .07], [k * .34, 1.12, .20], [k * .58, 1.24, .22], [k * .82, 1.16, .12]], .012, GREY, [k * .15, .87, k * 2, .35], .45)]);
+    [[.34, .52, .74, .76, .90, 1.08, 0], [.46, .08, .98, .20, 1.24, -.10, 2.1], [.42, -.34, .92, -.60, 1.10, -1.10, 4.2]].forEach(([hx, hy, kx, ky, fx, fy, ph], i) => { const leg = [k * hx, hy, ph + (k > 0 ? PI : 0) + .001, 1]; out.push([4.2, tube([[k * hx, hy, 0], [k * kx, ky, .20]], .042, i === 1 ? GREY : WHITE, leg)], [3, tube([[k * kx, ky, .20], [k * fx, fy, -.22]], .024, GREY, leg, .65)], [.8, ball([k * kx, ky, .20], [.055, .055, .055], ICE, undefined, .6)].slice(0, 2)); });
+  });
+  return out;
+}
+function cart() {
+  const out = [], T = (pts, r = .026, c = WHITE, w = 3) => out.push([w * pts.slice(1).reduce((a, b, i) => a + hypot(...b.map((v, k) => v - pts[i][k])), 0), tube(pts, r, c)]);
+  const at = (u, v, side) => [mix(mix(-.62, -.42, 1 - v), mix(.86, .66, 1 - v), u), mix(-.18, .46, v), side * mix(.30, .42, v)];
+  for (const s of [-1, 1]) { for (let i = 0; i <= 7; i++) T([at(i / 7, 0, s), at(i / 7, 1, s)], .016, GREY, 2.2); for (const v of [0, .33, .66, 1]) T([at(0, v, s), at(1, v, s)], v === 1 ? .034 : .016, v === 1 ? WHITE : GREY, v === 1 ? 4.5 : 2.2); T([[-1.02, .74, s * .42], [-.80, .72, s * .42], at(0, 1, s), at(0, 0, s), [-.34, -.44, s * .3], [.66, -.44, s * .3]], .032, WHITE, 3.6); for (const x of [-.28, .60]) out.push([2.4, ball([x, -.62, s * .3], [.12, .12, .05], ICE)]); }
+  for (const v of [0, .33, .66, 1]) for (const u of [0, 1]) T([at(u, v, -1), at(u, v, 1)], v === 1 ? .034 : .016, v === 1 ? WHITE : GREY, 3);
+  for (let i = 1; i < 5; i++) T([at(i / 5, 0, -1), at(i / 5, 0, 1)], .016, GREY, 2); T([[-1.02, .74, -.42], [-1.02, .74, .42]], .05, ROSE, 6);
+  return out;
+}
+function report() {
+  const out = [[34, slab(0, 0, 1.36, 1.86, 0, .05, DIM, .9)]], bar = (x, y, w, h, c, k = 60) => out.push([w * h * k + 1, slab(x, y, w, h, .10, .05, c, .62)]);
+  bar(-.22, .72, .74, .13, WHITE); [ROSE, ICE, GREY].forEach((c, i) => bar(-.42 + i * .42, .42, .32, .20, c)); bar(.38, -.06, .42, .46, ICE); [[.10, .60], [-.02, .54], [-.14, .60], [-.26, .40]].forEach(([y, w]) => bar(-.56 + w / 2, y, w, .05, WHITE)); [[-.46, 1.12], [-.58, 1.12], [-.70, .8]].forEach(([y, w]) => bar(-.56 + w / 2, y, w, .05, GREY));
+  return out;
+}
+function tick() { const P = [[-.86, .02], [-.62, .26], [-.24, -.12], [.62, .76], [.86, .52], [-.24, -.60]], inside = (x, y) => { let r = false; for (let i = 0, j = 5; i < 6; j = i++) { const [a, b] = P[i], [c, d] = P[j]; if (b > y !== d > y && x < (c - a) * (y - b) / (d - b) + a) r = !r; } return r; };
+  return [[70, () => { const x = random() * 1.8 - .9, y = random() * 1.5 - .66, f = random() < .8 ? 1 : -1; return inside(x, y) ? { p: [x, y, f * .13], n: [0, 0, f], c: random() < .16 ? WHITE : ICE, s: 1 } : null; }], [30, () => { const i = random() * 6 | 0, a = P[i], b = P[(i + 1) % 6], t = random(), n = unit([a[1] - b[1], b[0] - a[0], 0]).map(v => -v); return { p: [mix(a[0], b[0], t), mix(a[1], b[1], t), random() * .26 - .13], n, c: WHITE, s: .8 }; }]]; }
+function words(text) {
+  const c = document.createElement('canvas'), x = c.getContext('2d', { willReadFrequently: true }); c.width = 700; c.height = 460; x.font = '900 480px "Barlow Condensed", sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(text, 350, 250); const d = x.getImageData(0, 0, 700, 460).data, on = (a, b) => d[((b | 0) * 700 + (a | 0)) * 4 + 3] > 128, put = (a, b, z) => [(a - 350) / 230, (230 - b) / 230, z];
+  return [[74, () => { const a = random() * 700, b = random() * 460, f = random() < .82 ? 1 : -1; return on(a, b) ? { p: put(a, b, f * .16), n: [0, 0, f], c: random() < .2 ? GREY : WHITE, s: 1 } : null; }], [26, () => { const a = random() * 690 + 5, b = random() * 450 + 5; if (!on(a, b)) return null; const nx = on(a - 4, b) - on(a + 4, b), ny = on(a, b + 4) - on(a, b - 4); return nx || ny ? { p: put(a, b, random() * .32 - .16), n: unit([nx, ny, 0]), c: ICE, s: .8 } : null; }]];
+}
+const ring = () => [[1, () => { const a = random() * PI * 2, r = 1.16 + (random() - .5) * .16, k = (random() - .5) * .5; return { p: [cos(a) * r, k * .5 + sin(a * 2) * .10, sin(a) * r], n: unit([cos(a), .8, sin(a)]), c: random() < .18 ? ROSE : random() < .4 ? ICE : GREY, s: .55 }; }]];
+const floor = () => [[1, () => { const x = random() * 6 - 3, z = random() * 3.4 - 2.2; return { p: [x, -.98 + sin(x * 2.1 + z) * .10 + cos(z * 2.7) * .08, z], n: unit([.2 * sin(x * 9), 1, .5]), c: random() < .10 ? ICE : random() < .03 ? ROSE : DIM, s: .55 }; }]];
+
+/* yaw, pitch, roll at rest; sway is how far it swings; size 1 fills the stage */
+const SHAPES = { bug: { make: beetle, yaw: -.30, pitch: -.62, roll: .50, sway: .16, size: .39 }, ring: { make: ring, yaw: 0, pitch: .34, roll: .12, sway: 0, spin: .35, size: .52 }, floor: { make: floor, yaw: 0, pitch: .12, roll: 0, sway: .05, size: .42 }, cart: { make: cart, yaw: -.55, pitch: .26, roll: 0, sway: .40, size: .46 }, report: { make: report, yaw: -.42, pitch: .10, roll: .05, sway: .26, size: .46 }, price: { make: () => words('₹0'), yaw: -.32, pitch: .08, roll: 0, sway: .30, size: .41 }, tick: { make: tick, yaw: -.4, pitch: .1, roll: 0, sway: .42, size: .50 } };
+const seeds = new Float32Array(N * 4); for (let i = 0; i < N * 4; i++) seeds[i] = random();
+function buffer(name) {
+  const s = SHAPES[name]; if (s.buf) return s.buf; const parts = s.make(), sum = parts.reduce((a, p) => a + p[0], 0), data = new Float32Array(N * F), dust = N * .05 | 0;
+  for (let i = 0; i < N; i++) {
+    let q = null; if (i < dust) q = { p: [random() * 4.4 - 2.2, random() * 3.2 - 1.6, random() * 2 - 1.2], n: unit([random() - .5, random() - .5, random()]), c: i % 9 ? DIM : ROSE, s: .42 };
+    for (let tries = 0; !q && tries < 400; tries++) { let k = random() * sum, j = 0; while (j < parts.length - 1 && k > parts[j][0]) k -= parts[j++][0]; q = parts[j][1](); }
+    q ||= { p: [0, 0, 0], n: [0, 0, 1], c: DIM, s: 0 }; data.set([...q.p, q.s * (small ? 1.22 : 1), ...q.n, ...q.c, ...(q.leg ?? [0, 0, 0, 0])], i * F);
+  }
+  s.buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, s.buf); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW); return s.buf;
+}
+
+const VS = `#version 300 es
+precision highp float;
+layout(location=0) in vec2 corner; layout(location=1) in vec4 seed;
+layout(location=2) in vec4 pA; layout(location=3) in vec3 nA; layout(location=4) in vec3 cA; layout(location=5) in vec4 lA;
+layout(location=6) in vec4 pB; layout(location=7) in vec3 nB; layout(location=8) in vec3 cB; layout(location=9) in vec4 lB;
+uniform float uT, uTime, uBoom, uShard; uniform vec3 uRot, uLight; uniform vec4 uPlace; out vec3 vCol; out float vFade;
+mat3 rx(float a){float s=sin(a),c=cos(a);return mat3(1,0,0, 0,c,s, 0,-s,c);} mat3 ry(float a){float s=sin(a),c=cos(a);return mat3(c,0,-s, 0,1,0, s,0,c);} mat3 rz(float a){float s=sin(a),c=cos(a);return mat3(c,s,0, -s,c,0, 0,0,1);}
+/* legs swing about the hip, in the order a real beetle walks */
+vec3 walk(vec3 p, vec4 l){ if(l.w==0.) return p; vec3 h=vec3(l.xy,0.),d=p-h; float a=sin(uTime*2.6+l.z)*.17*l.w; d=rz(a)*d; d.z+=max(0.,cos(uTime*2.6+l.z))*.12*length(d.xy)*l.w; return h+d; }
+void main(){
+  float t=smoothstep(seed.x*.45,seed.x*.45+.55,uT), loose=sin(3.14159*t);
+  vec3 dir=normalize(seed.yzw-.5+vec3(.0001)), p=mix(walk(pA.xyz,lA),walk(pB.xyz,lB),t), n=normalize(mix(nA,nB,t)+dir*.24);
+  p+=dir*loose*(.35+seed.y*.55)+cross(dir,p)*loose*.7;
+  p+=dir*uBoom*(1.1+seed.z*2.4); p.y-=uBoom*uBoom*seed.w*.5; p+=n*sin(uTime*1.3+seed.x*40.)*.007;
+  float wild=loose+min(uBoom,1.); n=normalize(n+dir*sin(uTime*3.+seed.y*30.)*wild*1.6);
+  vec3 u=normalize(abs(n.y)<.9?cross(n,vec3(0,1,0)):cross(n,vec3(1,0,0))), v=cross(n,u); float a=seed.w*6.283; vec2 q=corner*(1.+(seed.yz-.5)*.7); q=mat2(cos(a),sin(a),-sin(a),cos(a))*q;
+  float s=mix(pA.w,pB.w,t)*uShard*(.62+seed.z*.8); p+=(u*q.x+v*q.y)*s;
+  mat3 R=rx(uRot.y)*ry(uRot.x)*rz(uRot.z); p=R*p; n=R*n; p.z=min(p.z,2.4);
+  vec3 h=normalize(uLight+vec3(0,0,1)); float face=n.z, lit=max(dot(n,normalize(uLight)),0.), spec=pow(max(dot(n,h),0.),18.);
+  vec3 c=mix(cA,cB,t); vCol=c*(.14+.80*lit)+spec*.42*(c*.5+.5); vCol*=mix(.10,1.,smoothstep(-.05,.28,face+wild*.6)); vFade=1.;
+  float w=1.-p.z*.27; gl_Position=vec4(uPlace.xy*w+p.xy*uPlace.zw,-p.z*.12*w,w);
+}`, FS = `#version 300 es
+precision mediump float; in vec3 vCol; in float vFade; uniform float uAlpha; out vec4 o; void main(){ o=vec4(vCol,1.)*uAlpha*vFade; }`;
+const prog = gl.createProgram(); for (const [t, s] of [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, FS]]) { const h = gl.createShader(t); gl.shaderSource(h, s); gl.compileShader(h); if (!gl.getShaderParameter(h, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(h)); gl.attachShader(prog, h); } gl.linkProgram(prog); gl.useProgram(prog);
+const U = Object.fromEntries(['uT', 'uTime', 'uBoom', 'uShard', 'uRot', 'uLight', 'uPlace', 'uAlpha'].map(n => [n, gl.getUniformLocation(prog, n)]));
+const quad = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, quad); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -.7, 1, -.9, -.6, .9, .8, .7]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+const sb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, sb); gl.bufferData(gl.ARRAY_BUFFER, seeds, gl.STATIC_DRAW); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 0, 0); gl.vertexAttribDivisor(1, 1);
+const bind = (name, at) => { gl.bindBuffer(gl.ARRAY_BUFFER, buffer(name)); [[4, 0], [3, 4], [3, 7], [4, 10]].forEach(([n, o], i) => { gl.enableVertexAttribArray(at + i); gl.vertexAttribPointer(at + i, n, gl.FLOAT, false, F * 4, o * 4); gl.vertexAttribDivisor(at + i, 1); }); };
+gl.enable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+
+/* ── where the shards stand ── */
+const stages = [...document.querySelectorAll('[data-shape]')], ptr = { x: 0, y: 0, sx: 0, sy: 0 }; let W, H, dpr = min(devicePixelRatio || 1, small ? 2 : 1.75), boom = calm.matches ? 0 : 1.5, push = 0, alive = 0, drag = 0, turn = 0, last = 0, slow = 0, pair = '';
+const size = () => { W = innerWidth; H = canvas.clientHeight || innerHeight; canvas.width = W * dpr; canvas.height = H * dpr; gl.viewport(0, 0, canvas.width, canvas.height); };
+function where() {
+  const r = stages.map(s => { const b = s.getBoundingClientRect(); return { n: s.dataset.shape, x: b.left + b.width / 2, y: b.top + b.height / 2, s: min(b.width, b.height), a: Number(s.dataset.alpha ?? 1) }; }), m = H * .5;
+  let i = 0; while (i < r.length - 1 && r[i + 1].y < m) i++; if (r[0].y > m || i === r.length - 1) return { a: r[i], b: r[i], t: 0 };
+  const k = (m - r[i].y) / (r[i + 1].y - r[i].y); return { a: r[i], b: r[i + 1], t: ease(clamp((k - .28) / .44)) };
+}
+function draw(now) {
+  const dt = min(.05, (now - last) / 1000 || .016); last = now; const still = calm.matches; if (!still) alive += dt;
+  boom = max(0, boom + push * dt); push -= dt * 9; if (push < -1.7) push = -1.7; if (boom === 0) push = 0;
+  ptr.sx += (ptr.x - ptr.sx) * min(1, dt * 5); ptr.sy += (ptr.y - ptr.sy) * min(1, dt * 5); turn += (drag - turn) * min(1, dt * 7);
+  const { a, b, t: t0 } = where(), t = still ? Math.round(t0) : t0, A = SHAPES[a.n], B = SHAPES[b.n], key = a.n + b.n; if (key !== pair) { bind(a.n, 2); bind(b.n, 6); pair = key; }
+  const pose = s => [s.yaw + (s.spin ? alive * s.spin % (PI * 2) : sin(alive * .55) * s.sway), s.pitch, s.roll], P = pose(A), Q = pose(B), px = mix(a.s * A.size, b.s * B.size, t), cx = mix(a.x, b.x, t), cy = mix(a.y, b.y, t);
+  gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  gl.uniform1f(U.uT, t); gl.uniform1f(U.uTime, alive); gl.uniform1f(U.uBoom, boom); gl.uniform1f(U.uShard, .0215); gl.uniform1f(U.uAlpha, mix(a.a, b.a, t) * (1 - .55 * sin(PI * t)));
+  gl.uniform3f(U.uRot, mix(P[0], Q[0], t) + ptr.sx * .42 + turn, mix(P[1], Q[1], t) + ptr.sy * .26, mix(P[2], Q[2], t)); gl.uniform3f(U.uLight, -.35 + ptr.sx * 1.1, .55 - ptr.sy * .9, .75);
+  gl.uniform4f(U.uPlace, cx / W * 2 - 1, 1 - cy / H * 2, px / W * 2, px / H * 2); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, N);
+  /* a phone that cannot keep up gets fewer pixels, not a stutter */
+  if (dt > .030) slow++; else slow = max(0, slow - .5); if (slow > 45 && dpr > 1) { dpr = max(1, dpr - .4); slow = 0; size(); }
+}
+let frame = 0; const loop = now => { draw(now); frame = calm.matches && !boom ? 0 : requestAnimationFrame(loop); }, wake = () => { if (!frame && !document.hidden) { last = performance.now(); frame = requestAnimationFrame(loop); } };
+document.addEventListener('visibilitychange', () => { if (document.hidden) { cancelAnimationFrame(frame); frame = 0; } else wake(); });
+addEventListener('scroll', wake, { passive: true }); addEventListener('resize', () => { size(); wake(); });
+addEventListener('pointermove', e => { ptr.x = e.clientX / W * 2 - 1; ptr.y = e.clientY / H * 2 - 1; }, { passive: true });
+canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); cancelAnimationFrame(frame); frame = -1; canvas.style.display = 'none'; });
+window.SHARDS = { burst(p = 3.1) { if (!calm.matches) { push = p; wake(); } }, spin(v) { drag += v; } };
+document.fonts.load('900 480px "Barlow Condensed"', '₹0').catch(() => {}).finally(() => { size(); wake(); (window.requestIdleCallback ?? setTimeout)(() => Object.keys(SHAPES).forEach((n, i) => setTimeout(() => { buffer(n); pair = ''; }, i * 60))); });
+})();
