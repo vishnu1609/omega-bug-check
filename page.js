@@ -1,7 +1,7 @@
 /* the address that enquiries go to; it is public once the page is live */
 const CONTACT = 'tvteja016@gmail.com';
 /* WhatsApp number, 10 digits. Empty keeps the button hidden. It is public once the page is live. */
-const WHATSAPP = '';
+const WHATSAPP = '9398107672';
 
 /* the broken shop: tap a bug to fix it */
 const FIXES = {
