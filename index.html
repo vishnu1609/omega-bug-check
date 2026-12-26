@@ -23,18 +23,23 @@ setTimeout(function () { if (!window.READY) window.plain(); }, 8000);
   <a class="logo" href="#top" aria-label="Omega Bug Check, back to top">OBC</a>
   <a href="#play"><svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg><span>Try it</span></a>
   <a href="#report"><svg viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM9 12h6M9 16h6"/></svg><span>Report</span></a>
-  <a href="#cart"><svg viewBox="0 0 24 24"><path d="M3 4h2.5l2.4 11h9.6L20 7.5H6.6"/><circle cx="9" cy="19" r="1.4"/><circle cx="16.500" cy="19" r="1.4"/></svg><span>Cart</span></a>
   <a href="#price"><svg viewBox="0 0 24 24"><path d="M7 4h10M7 8.500h10M7 4c8 0 8 8.500 0 8.500l7.500 7.500"/></svg><span>Price</span></a>
-  <a href="#book"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H11l-4.500 4v-4H4z"/></svg><span>Book</span></a>
+  <a class="main go-tab" href="#book"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H11l-4.500 4v-4H4z"/></svg><span>Free check</span></a>
   <i class="track"><i></i></i>
 </nav>
 
 <main>
 <section class="hero" id="top">
+  <p class="langs" id="langs" hidden></p>
   <div class="copy">
     <h1><span class="w">Find the bugs</span> <span class="w">losing you orders</span></h1>
     <p class="lead up">I test small online shops on phone and desktop screens, then send you a report with a picture and a fix for each problem.</p>
-    <p class="up"><a class="btn go" href="#book">Get a free check</a></p>
+    <form id="first" class="script up">
+      <label for="shop0">Your shop's address</label>
+      <div class="ask"><input id="shop0" type="text" inputmode="url" enterkeyhint="go" autocomplete="url" autocapitalize="none" spellcheck="false" maxlength="300" placeholder="yourshop.in" aria-describedby="shop0-bad"><button class="btn go">Get a free check</button></div>
+      <p class="bad" id="shop0-bad" role="alert"></p>
+    </form>
+    <p class="plain"><a class="btn" href="#book">Get a free check</a></p>
   </div>
   <button class="stage" data-shape="bug" id="bug" type="button" aria-label="A beetle made of shards. Press to smash it."><img class="still" src="img/beetle.webp" width="720" height="720" alt="" loading="lazy"></button>
   <p class="hint up" id="hint" role="status">Tap the bug to smash it. Drag to turn it.</p>
@@ -44,8 +49,7 @@ setTimeout(function () { if (!window.READY) window.plain(); }, 8000);
   <div class="copy">
     <h2>This shop is broken</h2>
     <p class="lead up">Five bugs, each one costing it buyers. Tap a glowing part to fix it.</p>
-    <p class="score up"><b id="left">5</b> <span class="say" role="status">bugs left to fix.</span></p>
-    <p class="up"><button class="btn ghost all" type="button">Fix them all</button></p>
+    <div class="tally up"><p class="score"><b id="left">5</b> <span class="say" role="status">bugs left to fix.</span></p><button class="btn ghost all" type="button">Fix them all</button></div>
   </div>
   <div class="stage orbit" data-shape="ring">
     <div class="tilt"><div class="device" aria-label="A sample shop with five bugs">
@@ -63,7 +67,7 @@ setTimeout(function () { if (!window.READY) window.plain(); }, 8000);
 <section class="report" id="report">
   <i class="floor" data-shape="floor" data-alpha=".5"></i>
   <div class="copy">
-    <h2>What the report shows</h2>
+    <h2>See a sample report</h2>
     <div class="names up" role="group" aria-label="Choose a problem">
       <button aria-pressed="true" data-fact="The price reads ₹NaN. The fix: fill in the missing price, and hide the line when there is none.">Broken prices</button>
       <button aria-pressed="false" data-fact="The dupatta has no picture, so nobody can see what they would be buying. The fix: upload the file again.">Missing pictures</button>
@@ -79,30 +83,18 @@ setTimeout(function () { if (!window.READY) window.plain(); }, 8000);
     <figure><img src="img/sideways-scroll.jpg" width="780" height="1120" alt="Product page with a size table running off the phone screen" loading="lazy"></figure>
     <figure><img src="img/broken-link.jpg" width="780" height="1120" alt="Shop menu with a red box around the size guide link" loading="lazy"></figure>
   </div>
-  <p class="note">The pictures and the sample report are from Neelam Threads, a practice shop I built with bugs in it. It is not a customer.</p>
+  <p class="note">From Neelam Threads, a practice shop I built with bugs in it. It is not a customer.</p>
 </section>
 
 <section class="cart" id="cart">
   <div class="copy">
-    <h2>I film your cart at work</h2>
-    <p class="lead up">I add one product on a phone-sized screen and open the cart. You get the recording, so there is no arguing about what happened.</p>
-    <p class="up">In this one the button is pressed and the cart stays empty. The product page itself looks fine, which is why an owner might not notice.</p>
+    <h2>I film your cart</h2>
+    <p class="lead up">I add one product on a phone-sized screen and open the cart. You get the recording.</p>
+    <p class="up">Here the button is pressed, and the cart stays empty.</p>
     <p class="up">I never open checkout, place an order or enter payment details.</p>
   </div>
   <i class="stage" data-shape="cart"></i>
   <div class="film"><div class="tilt"><div class="device"><video poster="img/cart-fails.jpg" width="390" height="844" muted loop playsinline preload="metadata" aria-label="Recording: Add to cart is pressed on a kurta, then the cart page says it is empty"><source src="img/cart.mp4" type="video/mp4"><source src="img/cart.webm" type="video/webm"></video></div></div><button class="toggle" type="button" hidden>Pause the film</button></div>
-</section>
-
-<section class="how" id="how">
-  <i class="stage" data-shape="report"></i>
-  <div class="copy">
-    <h2>From link to report</h2>
-    <ol>
-      <li class="up"><h3>You send the link</h3><p>And confirm you own the shop, or that its owner has agreed. I need no passwords.</p></li>
-      <li class="up"><h3>I test the shop</h3><p>Up to 12 pages, on phone and desktop screens. Tools look first, then I check each problem by hand.</p></li>
-      <li class="up"><h3>You get the report</h3><p>A PDF sorted into fix first, fix soon and tidy up. Hand it to whoever runs your site.</p></li>
-    </ol>
-  </div>
 </section>
 
 <section class="who" id="who">
@@ -112,7 +104,6 @@ setTimeout(function () { if (!window.READY) window.plain(); }, 8000);
     <h3 class="up">Vishnu</h3>
     <p class="lead up">I test websites for a living, and I check every problem by hand before it goes in your report.</p>
     <p class="up">You deal with me from the first message to the report.</p>
-    <p class="up"><a class="link" href="#book">See my number and email</a></p>
   </div>
 </section>
 
@@ -122,10 +113,9 @@ setTimeout(function () { if (!window.READY) window.plain(); }, 8000);
     <p class="lead up" id="cost">₹0 for the first three shops, then ₹4,000 a shop.</p>
     <p class="spots up" id="spots" hidden></p>
     <dl class="up">
-      <div><dt>When</dt><dd>Within 3 working days of your message, once you confirm the owner agrees</dd></div>
-      <div><dt>What I test</dt><dd>Up to 12 pages, on phone and desktop screen sizes</dd></div>
-      <div><dt>What you get</dt><dd>A PDF with a picture where one helps and a fix for every problem, and a recording of your cart</dd></div>
-      <div><dt>Agencies</dt><dd>Same price for each client shop</dd></div>
+      <div><dt>When</dt><dd>Within 3 working days, once the owner agrees</dd></div>
+      <div><dt>I test</dt><dd>Up to 12 pages, on phone and desktop screen sizes</dd></div>
+      <div><dt>You get</dt><dd>A PDF with a fix for every problem, and a recording of your cart</dd></div>
       <div><dt>Not included</dt><dd>Fixing the bugs, payment and checkout</dd></div>
     </dl>
     <p class="up" id="swap">In return, I ask the first three for honest feedback, and permission to quote it if they are happy.</p>
@@ -135,14 +125,19 @@ setTimeout(function () { if (!window.READY) window.plain(); }, 8000);
 </section>
 
 <section class="questions" id="questions">
-  <i class="floor" data-shape="floor" data-alpha=".55"></i>
-  <h2>Fair questions</h2>
-  <div class="qa">
-    <div class="up"><h3>Will this disturb my shop?</h3><p>It opens pages one at a time with a pause between them, like a slow visitor. The cart test adds one product and leaves it there. Your visitor numbers may show a few extra visits.</p></div>
-    <div class="up"><h3>Do you fix the bugs too?</h3><p>No. Each problem comes with a suggested fix in plain words, and your developer or agency makes the change.</p></div>
-    <div class="up"><h3>What is not covered?</h3><p>Payment, checkout, signed-in pages, emails, Safari, security and full accessibility compliance. The report says so too, and lists any page I could not open.</p></div>
-    <div class="up"><h3>What if you find nothing?</h3><p>You get a report that says so, with the pages I checked. No test can prove a shop has no bugs, so I will not claim that.</p></div>
+  <div class="copy">
+    <h2>Fair questions</h2>
+    <div class="qa">
+      <details id="why"><summary>Why is it free?</summary><p>You would be one of my first shops. I do the first three free, and ask for honest feedback in return.</p></details>
+      <details><summary>Is it safe for my shop?</summary><p>Yes. I open your public pages one at a time, like a slow visitor. I never ask for a password, and I cannot see your customers' details. The cart test adds one product and leaves it there.</p></details>
+      <details><summary>Do you fix the bugs too?</summary><p>No. Each problem comes with a suggested fix in plain words, and your developer or agency makes the change.</p></details>
+      <details><summary>I sell on Instagram or Amazon. Can you check that?</summary><p>No. I only test a shop's own website.</p></details>
+      <details><summary>Can I send more than one shop?</summary><p>Yes, agencies too. Send one here and list the others in the chat. The price is the same for each shop, and each owner has to agree.</p></details>
+      <details><summary>What is not covered?</summary><p>Payment, checkout, signed-in pages, emails, Safari, security and full accessibility compliance. The report says so too, and lists any page I could not open.</p></details>
+      <details><summary>What if you find nothing?</summary><p>You get a report that says so, with the pages I checked. No test can prove a shop has no bugs, so I will not claim that.</p></details>
+    </div>
   </div>
+  <i class="stage" data-shape="report"></i>
 </section>
 
 <section class="book" id="book">
@@ -168,6 +163,6 @@ setTimeout(function () { if (!window.READY) window.plain(); }, 8000);
 </section>
 </main>
 <footer><p>Omega Bug Check</p><p>I test shops I have permission to test, and nothing else.</p><p><a href="terms.html">Privacy and terms</a></p></footer>
-<script src="settings.js"></script><script src="shards.js" onerror="document.documentElement.classList.add('flat')"></script><script src="page.js" onerror="plain()"></script>
+<script src="settings.js"></script><script src="lang.js"></script><script src="shards.js" onerror="document.documentElement.classList.add('flat')"></script><script src="page.js" onerror="plain()"></script>
 </body>
 </html>

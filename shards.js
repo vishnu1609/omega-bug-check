@@ -98,9 +98,9 @@ gl.enable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS
 const stages = [...document.querySelectorAll('[data-shape]')], ptr = { x: 0, y: 0, sx: 0, sy: 0 }; let W, H, dpr = min(devicePixelRatio || 1, small ? 2 : 1.75), boom = calm.matches ? 0 : 1.5, push = 0, alive = 0, drag = 0, turn = 0, last = 0, slow = 0, pair = '';
 const size = () => { W = innerWidth; H = canvas.clientHeight || innerHeight; canvas.width = W * dpr; canvas.height = H * dpr; gl.viewport(0, 0, canvas.width, canvas.height); };
 function where() {
-  const r = stages.map(s => { const b = s.getBoundingClientRect(); return { n: s.dataset.shape, x: b.left + b.width / 2, y: b.top + b.height / 2, s: min(b.width, b.height), a: Number(s.dataset.alpha ?? 1) }; }), m = H * .5;
+  const r = stages.map(s => { const b = s.getBoundingClientRect(); return { n: s.dataset.shape, x: b.left + b.width / 2, y: b.top + b.height / 2, s: min(b.width, b.height), a: Number(s.dataset.alpha ?? 1) }; }).filter(s => s.s > 0), m = H * .5; /* a stage hidden at this screen size has no place, so it is left out */
   let i = 0; while (i < r.length - 1 && r[i + 1].y < m) i++; if (r[0].y > m || i === r.length - 1) return { a: r[i], b: r[i], t: 0 };
-  const k = (m - r[i].y) / (r[i + 1].y - r[i].y); return { a: r[i], b: r[i + 1], t: ease(clamp((k - .28) / .44)) };
+  const k = (m - r[i].y) / (r[i + 1].y - r[i].y); return { a: r[i], b: r[i + 1], t: ease(clamp(small ? (k - .4) / .24 : (k - .28) / .44)) };
 }
 function draw(now) {
   const dt = min(.05, (now - last) / 1000 || .016); last = now; const still = calm.matches; if (!still) alive += dt;
@@ -120,6 +120,6 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) { can
 addEventListener('scroll', wake, { passive: true }); addEventListener('resize', () => { size(); wake(); });
 addEventListener('pointermove', e => { ptr.x = e.clientX / W * 2 - 1; ptr.y = e.clientY / H * 2 - 1; }, { passive: true });
 canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); cancelAnimationFrame(frame); frame = -1; lost(); });
-window.SHARDS = { burst(p = 3.1) { if (!calm.matches) { push = p; wake(); } }, spin(v) { drag += v; } };
+window.SHARDS = { now() { const { a, b, t } = where(); return t < .5 ? a.n : b.n; }, burst(p = 3.1) { if (!calm.matches) { push = p; wake(); } }, spin(v) { drag += v; } };
 document.fonts.load('900 480px "Barlow Condensed"', '₹0V').catch(() => {}).finally(() => { size(); wake(); (window.requestIdleCallback ?? setTimeout)(() => Object.keys(SHAPES).forEach((n, i) => setTimeout(() => { buffer(n); pair = ''; }, i * 60))); });
 })();

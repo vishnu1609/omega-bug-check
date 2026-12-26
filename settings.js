@@ -4,4 +4,6 @@ window.SETTINGS = {
   freeUsed: 0,
   /* Your photo, for example 'img/vishnu.jpg'. Put the file in the img folder first. Empty shows a V made of shards. */
   photo: '',
+  /* Languages visitors can choose, besides English. Add 'te' for Telugu or 'hi' for Hindi only after a native speaker has checked lang/te.js or lang/hi.js. */
+  languages: [],
 };
