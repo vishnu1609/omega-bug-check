@@ -1,0 +1,7 @@
+/* VISHNU, EDIT THIS FILE. Change a value, save, commit and push. */
+window.SETTINGS = {
+  /* How many of the three free checks are used: 0, 1, 2 or 3. At 3 the page stops offering free checks. */
+  freeUsed: 0,
+  /* Your photo, for example 'img/vishnu.jpg'. Put the file in the img folder first. Empty shows a V made of shards. */
+  photo: '',
+};

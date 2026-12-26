@@ -1,5 +1,11 @@
 const $ = q => document.querySelector(q), $$ = q => [...document.querySelectorAll(q)], root = document.documentElement, quiet = matchMedia('(prefers-reduced-motion: reduce)');
 
+/* settings.js: free checks left, and the photo. If that file is missing or wrong, the page keeps its plain words, which stay true. */
+const { freeUsed, photo } = window.SETTINGS ?? {}, spare = Number.isInteger(freeUsed) && freeUsed >= 0 && freeUsed <= 3 ? 3 - freeUsed : null;
+if (spare) { $('#spots').hidden = false; $('#spots').textContent = `${spare} of 3 free checks left.`; }
+if (spare === 0) { $('#deal').textContent = 'One price for a shop'; $('#cost').textContent = '₹4,000 a shop.'; $('#swap').hidden = true; $('#priced').dataset.shape = 'report'; $$('.go').forEach(a => { a.textContent = 'Get my shop checked'; }); }
+if (photo) { const img = new Image(); img.alt = 'Vishnu'; img.onload = () => { $('#photo').replaceChildren(img); root.classList.add('has-photo'); $('.face').dataset.shape = 'ring'; }; img.src = photo; }
+
 /* headings rise letter by letter; a screen reader still gets the whole sentence */
 $$('h1, h2').forEach(h => {
   const text = h.textContent.replace(/\s+/g, ' ').trim(); let i = 0;
@@ -79,7 +85,7 @@ const tell = text => { const p = document.createElement('p'); p.textContent = te
 shop.addEventListener('input', () => { if (shop.hasAttribute('aria-invalid') && readShop(shop.value).ok) mark(shop, ''); }); mine.addEventListener('change', () => { if (mine.checked) mark(mine, ''); });
 /* real links, so the phone itself opens the app; the message is added just before the tap goes through */
 chat.addEventListener('click', e => { const m = ready(); if (!m) return e.preventDefault(); chat.href = `${CHAT}?text=${encodeURIComponent(m)}`; tell('WhatsApp should be open. Press send there to finish. If it did not open, copy the message and send it to me yourself.'); });
-mail.addEventListener('click', e => { const m = ready(); if (!m) return e.preventDefault(); mail.href = `${MAIL}?subject=${encodeURIComponent('Free shop check')}&body=${encodeURIComponent(m.replace(/\n/g, '\r\n'))}`; tell('Your email app should be open. Press send there to finish. If it did not open, copy the message and send it to me yourself.'); });
+mail.addEventListener('click', e => { const m = ready(); if (!m) return e.preventDefault(); mail.href = `${MAIL}?subject=${encodeURIComponent(spare === 0 ? 'Shop check' : 'Free shop check')}&body=${encodeURIComponent(m.replace(/\n/g, '\r\n'))}`; tell('Your email app should be open. Press send there to finish. If it did not open, copy the message and send it to me yourself.'); });
 $('#ask').addEventListener('submit', e => { e.preventDefault(); chat.click(); });
 $('#copy').addEventListener('click', async () => {
   const m = ready(); if (!m) return; let done = false; message.value = m;

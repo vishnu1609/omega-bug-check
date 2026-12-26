@@ -6,7 +6,7 @@
 <title>Omega Bug Check: find the bugs losing you orders</title>
 <meta name="description" content="I test small online shops on phone and desktop screens, then send a report with a picture and a fix for each problem.">
 <meta name="theme-color" content="#050506">
-<meta property="og:title" content="Find the bugs losing you orders"><meta property="og:description" content="I test small online shops and send a report with a picture and a fix for each problem. Free for the first three."><meta property="og:image" content="https://vishnu1609.github.io/omega-bug-check/img/share.jpg"><meta property="og:type" content="website">
+<meta property="og:title" content="Find the bugs losing you orders"><meta property="og:description" content="I test small online shops and send a report with a picture and a fix for each problem."><meta property="og:image" content="https://vishnu1609.github.io/omega-bug-check/img/share.jpg"><meta property="og:type" content="website">
 <link rel="icon" href="img/icon.svg">
 <script>
 /* if the page's own scripts fail or are very slow, fall back to the plain page instead of hiding text */
@@ -34,7 +34,7 @@ setTimeout(function () { if (!window.READY) window.plain(); }, 8000);
   <div class="copy">
     <h1><span class="w">Find the bugs</span> <span class="w">losing you orders</span></h1>
     <p class="lead up">I test small online shops on phone and desktop screens, then send you a report with a picture and a fix for each problem.</p>
-    <p class="up"><a class="btn" href="#book">Get a free check</a></p>
+    <p class="up"><a class="btn go" href="#book">Get a free check</a></p>
   </div>
   <button class="stage" data-shape="bug" id="bug" type="button" aria-label="A beetle made of shards. Press to smash it."><img class="still" src="img/beetle.webp" width="720" height="720" alt="" loading="lazy"></button>
   <p class="hint up" id="hint" role="status">Tap the bug to smash it. Drag to turn it.</p>
@@ -71,6 +71,7 @@ setTimeout(function () { if (!window.READY) window.plain(); }, 8000);
       <button aria-pressed="false" data-fact="The size guide link opens an error page. The fix: restore the page, or point the link somewhere useful.">Dead links</button>
     </div>
     <p class="fact" id="fact" aria-live="polite">The price reads ₹NaN. The fix: fill in the missing price, and hide the line when there is none.</p>
+    <p class="up"><a class="btn" href="sample/">Read the full sample report</a></p>
   </div>
   <div class="wheel" id="wheel">
     <figure><img src="img/leaked-text.jpg" width="780" height="1120" alt="Shop page with a red box around a product priced ₹NaN"></figure>
@@ -78,7 +79,7 @@ setTimeout(function () { if (!window.READY) window.plain(); }, 8000);
     <figure><img src="img/sideways-scroll.jpg" width="780" height="1120" alt="Product page with a size table running off the phone screen" loading="lazy"></figure>
     <figure><img src="img/broken-link.jpg" width="780" height="1120" alt="Shop menu with a red box around the size guide link" loading="lazy"></figure>
   </div>
-  <p class="note">Pictures from a real report on Neelam Threads, a practice shop I built with bugs in it.</p>
+  <p class="note">The pictures and the sample report are from Neelam Threads, a practice shop I built with bugs in it. It is not a customer.</p>
 </section>
 
 <section class="cart" id="cart">
@@ -104,15 +105,33 @@ setTimeout(function () { if (!window.READY) window.plain(); }, 8000);
   </div>
 </section>
 
+<section class="who" id="who">
+  <div class="face stage" data-shape="me"><div class="tilt"><div class="device"><div class="photo" id="photo"><span aria-hidden="true">V</span></div></div></div></div>
+  <div class="copy">
+    <h2>Who tests your shop</h2>
+    <h3 class="up">Vishnu</h3>
+    <p class="lead up">I test websites for a living, and I check every problem by hand before it goes in your report.</p>
+    <p class="up">You deal with me from the first message to the report.</p>
+    <p class="up"><a class="link" href="#book">See my number and email</a></p>
+  </div>
+</section>
+
 <section class="price" id="price">
   <div class="copy">
-    <h2>Free for the first three</h2>
-    <p class="lead up">₹0 for the first three shops, then ₹4,000 a shop.</p>
-    <ul class="up"><li>Up to 12 pages</li><li>Phone and desktop screens</li><li>Cart recording</li><li>PDF with pictures and fixes</li></ul>
-    <p class="up">In return, I ask the first three for honest feedback, and permission to quote it if they are happy. Agencies can send client shops at the same price.</p>
-    <p class="up"><a class="btn" href="#book">Get a free check</a></p>
+    <h2 id="deal">Free for the first three</h2>
+    <p class="lead up" id="cost">₹0 for the first three shops, then ₹4,000 a shop.</p>
+    <p class="spots up" id="spots" hidden></p>
+    <dl class="up">
+      <div><dt>When</dt><dd>Within 3 working days of your message, once you confirm the owner agrees</dd></div>
+      <div><dt>What I test</dt><dd>Up to 12 pages, on phone and desktop screen sizes</dd></div>
+      <div><dt>What you get</dt><dd>A PDF with a picture where one helps and a fix for every problem, and a recording of your cart</dd></div>
+      <div><dt>Agencies</dt><dd>Same price for each client shop</dd></div>
+      <div><dt>Not included</dt><dd>Fixing the bugs, payment and checkout</dd></div>
+    </dl>
+    <p class="up" id="swap">In return, I ask the first three for honest feedback, and permission to quote it if they are happy.</p>
+    <p class="up"><a class="btn go" href="#book">Get a free check</a></p>
   </div>
-  <i class="stage" data-shape="price"></i>
+  <i class="stage" data-shape="price" id="priced"></i>
 </section>
 
 <section class="questions" id="questions">
@@ -148,7 +167,7 @@ setTimeout(function () { if (!window.READY) window.plain(); }, 8000);
   <i class="stage" data-shape="tick"></i>
 </section>
 </main>
-<footer><p>Omega Bug Check</p><p>I test shops I have permission to test, and nothing else.</p></footer>
-<script src="shards.js" onerror="document.documentElement.classList.add('flat')"></script><script src="page.js" onerror="plain()"></script>
+<footer><p>Omega Bug Check</p><p>I test shops I have permission to test, and nothing else.</p><p><a href="terms.html">Privacy and terms</a></p></footer>
+<script src="settings.js"></script><script src="shards.js" onerror="document.documentElement.classList.add('flat')"></script><script src="page.js" onerror="plain()"></script>
 </body>
 </html>
