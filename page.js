@@ -101,8 +101,12 @@ shop.addEventListener('input', () => { if (shop.hasAttribute('aria-invalid') && 
 chat.addEventListener('click', e => { const m = ready(); if (!m) return e.preventDefault(); chat.href = `${CHAT}?text=${encodeURIComponent(m)}`; tell('WhatsApp should be open. Press send there to finish. If it did not open, copy the message and send it to me yourself.'); });
 mail.addEventListener('click', e => { const m = ready(); if (!m) return e.preventDefault(); mail.href = `${MAIL}?subject=${encodeURIComponent(t(spare === 0 ? 'Shop check' : 'Free shop check'))}&body=${encodeURIComponent(m.replace(/\n/g, '\r\n'))}`; tell('Your email app should be open. Press send there to finish. If it did not open, copy the message and send it to me yourself.'); });
 /* the box at the top: a good address moves down to the full form, ready for the tick */
+/* Browsers drop a smooth scroll if the page changes under it on a slow phone, and the visitor is left half way. If it stalls, finish the trip, unless they scroll themselves. */
+let trip = 0; for (const e of ['wheel', 'touchstart', 'pointerdown', 'keydown']) addEventListener(e, () => { trip++; }, { passive: true, capture: true });
+const arrive = to => { const mine = ++trip; let y = -1, still = 0; const look = () => { if (mine !== trip || Math.abs(to.getBoundingClientRect().top) < 4 || scrollY + innerHeight >= root.scrollHeight - 2) return; still = scrollY === y ? still + 1 : 0; y = scrollY; if (still > 2) return to.scrollIntoView({ behavior: 'instant' }); setTimeout(look, 100); }; setTimeout(look, 150); };
+document.addEventListener('click', e => { const to = e.target.closest?.('a[href^="#"]')?.hash; if (to?.length > 1 && $(to)) arrive($(to)); });
 const first = $('#shop0');
-$('#first').addEventListener('submit', e => { e.preventDefault(); const r = readShop(first.value); mark(first, r.bad ?? ''); if (r.bad) return first.focus(); shop.value = first.value.trim(); mark(shop, ''); $('#book').scrollIntoView({ behavior: quiet.matches ? 'instant' : 'smooth' }); mine.focus({ preventScroll: true }); });
+$('#first').addEventListener('submit', e => { e.preventDefault(); const r = readShop(first.value); mark(first, r.bad ?? ''); if (r.bad) return first.focus(); shop.value = first.value.trim(); mark(shop, ''); $('#book').scrollIntoView({ behavior: quiet.matches ? 'instant' : 'smooth' }); arrive($('#book')); mine.focus({ preventScroll: true }); });
 first.addEventListener('input', () => { if (first.hasAttribute('aria-invalid') && readShop(first.value).ok) mark(first, ''); });
 $('#ask').addEventListener('submit', e => { e.preventDefault(); chat.click(); });
 $('#copy').addEventListener('click', async () => {
