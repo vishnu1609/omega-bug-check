@@ -1,5 +1,7 @@
 /* the address that enquiries go to; it is public once the page is live */
 const CONTACT = 'tvteja016@gmail.com';
+/* WhatsApp number, 10 digits. Empty keeps the button hidden. It is public once the page is live. */
+const WHATSAPP = '';
 
 /* the broken shop: tap a bug to fix it */
 const FIXES = {
@@ -44,3 +46,13 @@ document.querySelector('#ask').addEventListener('submit', e => {
   location.href = `mailto:${CONTACT}?subject=${encodeURIComponent(`Free check: ${shop}`)}&body=${encodeURIComponent(`Hi,\n\nPlease check my shop: ${shop}\n\nI own this shop, or its owner has agreed to the check: (yes / no)\nAnything that worries you about it:\n`)}`;
   after.textContent = `Your email app should be open. Press send there to finish. If it did not open, write to ${CONTACT}.`;
 });
+
+/* the same enquiry as a WhatsApp chat; the button only appears when a full Indian number is set */
+const wa = document.querySelector('#wa'), number = WHATSAPP.replace(/\D/g, '').replace(/^(?:91|0)(?=\d{10}$)/, '');
+if (/^[6-9]\d{9}$/.test(number)) {
+  wa.hidden = false; document.querySelector('#after').textContent = 'Both buttons open a message to me with your shop\'s address filled in. Nothing is sent until you press send.';
+  wa.addEventListener('click', () => {
+    const form = document.querySelector('#ask'); if (!form.reportValidity()) return;
+    location.href = `https://wa.me/91${number}?text=${encodeURIComponent(`Hi, please check my shop: ${new FormData(form).get('shop').trim()}. I own it, or its owner has agreed.`)}`;
+  });
+}
