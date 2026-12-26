@@ -4,21 +4,21 @@ permissions: { contents: read }
 concurrency: { group: "${{ github.workflow }}-${{ github.ref }}", cancel-in-progress: true }
 jobs:
   test:
-    name: ${{ matrix.browser }}
-    # WebKit and Firefox run on a Mac: the Linux machines have no 3D for Firefox and do not play the film in WebKit
-    runs-on: ${{ matrix.browser == 'chromium' && 'ubuntu-latest' || 'macos-latest' }}
+    name: ${{ matrix.browsers }}
+    # WebKit and Firefox share one Mac, as free Macs are scarce: the Linux machines have no 3D for Firefox and do not play the film in WebKit
+    runs-on: ${{ matrix.browsers == 'chromium' && 'ubuntu-latest' || 'macos-latest' }}
     timeout-minutes: 15
-    strategy: { fail-fast: false, matrix: { browser: [chromium, webkit, firefox] } }
+    strategy: { fail-fast: false, matrix: { browsers: [chromium, webkit firefox] } }
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with: { node-version: 24, cache: npm }
       - run: npm ci
-      - run: npx playwright install --with-deps ${{ matrix.browser }}
-      - run: npx playwright test --project ${{ matrix.browser }}
+      - run: npx playwright install --with-deps ${{ matrix.browsers }}
+      - run: npx playwright test --project ${{ matrix.browsers }}
       - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
-        with: { name: "report-${{ matrix.browser }}", path: playwright-report, retention-days: 14 }
+        with: { name: "report-${{ matrix.browsers }}", path: playwright-report, retention-days: 14 }
   score:
     name: speed and accessibility
     runs-on: ubuntu-latest
