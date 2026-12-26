@@ -3,8 +3,9 @@
 (() => {
 /* without a graphics chip the processor would draw every shard and starve the page, so those devices get the still beetle */
 const canvas = document.querySelector('#shards'), gl = canvas.getContext('webgl2', { alpha: true, antialias: true, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: true });
-const lost = () => { canvas.remove(); dispatchEvent(new Event('shards-lost')); };
-if (!gl) { canvas.remove(); return; }
+let gone = false; const lost = () => { gone = true; canvas.remove(); delete window.SHARDS; dispatchEvent(new Event('shards-lost')); };
+/* No graphics chip: some browsers ignore the flag above and draw in software, which makes every tap wait. Keep the still beetle there. KEEP3D is only for the tests. */
+const chip = gl?.getExtension('WEBGL_debug_renderer_info'); if (!gl || !window.KEEP3D && /swiftshader|llvmpipe|softpipe|basic render|software/i.test(gl.getParameter(chip ? chip.UNMASKED_RENDERER_WEBGL : gl.RENDERER))) return lost();
 const calm = matchMedia('(prefers-reduced-motion: reduce)'), small = innerWidth < 700, N = small ? 5200 : 8600, F = 14;
 const ICE = [.36, .72, .92], ROSE = [.95, .30, .58], WHITE = [.95, .96, 1], GREY = [.55, .57, .62], DIM = [.30, .32, .37];
 const { sin, cos, PI, random, hypot, abs, min, max } = Math, mix = (a, b, t) => a + (b - a) * t, clamp = (v, a = 0, b = 1) => min(b, max(a, v)), ease = t => t * t * (3 - 2 * t);
@@ -54,14 +55,17 @@ const floor = () => [[1, () => { const x = random() * 6 - 3, z = random() * 3.4 
 /* yaw, pitch, roll at rest; sway is how far it swings; size 1 fills the stage */
 const SHAPES = { bug: { make: beetle, yaw: -.30, pitch: -.62, roll: .50, sway: .16, size: .39 }, ring: { make: ring, yaw: 0, pitch: .34, roll: .12, sway: 0, spin: .35, size: .52 }, floor: { make: floor, yaw: 0, pitch: .12, roll: 0, sway: .05, size: .42 }, cart: { make: cart, yaw: -.55, pitch: .26, roll: 0, sway: .40, size: .46 }, report: { make: report, yaw: -.42, pitch: .10, roll: .05, sway: .26, size: .46 }, price: { make: () => words('₹0'), yaw: -.32, pitch: .08, roll: 0, sway: .30, size: .41 }, me: { make: () => words('V', () => { const r = random(); return r < .62 ? ICE : r < .92 ? WHITE : ROSE; }, WHITE), yaw: -.34, pitch: .08, roll: 0, sway: .34, size: .52 }, tick: { make: tick, yaw: -.4, pitch: .1, roll: 0, sway: .42, size: .50 } };
 const seeds = new Float32Array(N * 4); for (let i = 0; i < N * 4; i++) seeds[i] = random();
-function buffer(name) {
-  const s = SHAPES[name]; if (s.buf) return s.buf; const parts = s.make(), sum = parts.reduce((a, p) => a + p[0], 0), data = new Float32Array(N * F), dust = N * .05 | 0;
+/* shapes are built a few milliseconds at a time, so a slow phone can still scroll and type meanwhile */
+const rest = () => new Promise(r => setTimeout(r));
+async function build(name) {
+  const s = SHAPES[name]; if (s.buf) return; if (name === 'price' || name === 'me') await document.fonts.load('900 480px "Barlow Condensed"', '₹0V').catch(() => {}); let began = performance.now(); const parts = s.make(), sum = parts.reduce((a, p) => a + p[0], 0), data = new Float32Array(N * F), dust = N * .05 | 0;
   for (let i = 0; i < N; i++) {
+    if (!(i & 31) && performance.now() - began > 5) { await rest(); began = performance.now(); }
     let q = null; if (i < dust) q = { p: [random() * 4.4 - 2.2, random() * 3.2 - 1.6, random() * 2 - 1.2], n: unit([random() - .5, random() - .5, random()]), c: i % 9 ? DIM : ROSE, s: .42 };
     for (let tries = 0; !q && tries < 400; tries++) { let k = random() * sum, j = 0; while (j < parts.length - 1 && k > parts[j][0]) k -= parts[j++][0]; q = parts[j][1](); }
     q ||= { p: [0, 0, 0], n: [0, 0, 1], c: DIM, s: 0 }; data.set([...q.p, q.s * (small ? 1.22 : 1), ...q.n, ...q.c, ...(q.leg ?? [0, 0, 0, 0])], i * F);
   }
-  s.buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, s.buf); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW); return s.buf;
+  const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW); s.buf = buf; pair = '';
 }
 
 const VS = `#version 300 es
@@ -87,15 +91,15 @@ void main(){
   float w=1.-p.z*.27; gl_Position=vec4(uPlace.xy*w+p.xy*uPlace.zw,-p.z*.12*w,w);
 }`, FS = `#version 300 es
 precision mediump float; in vec3 vCol; in float vFade; uniform float uAlpha; out vec4 o; void main(){ o=vec4(vCol,1.)*uAlpha*vFade; }`;
-const prog = gl.createProgram(); for (const [t, s] of [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, FS]]) { const h = gl.createShader(t); gl.shaderSource(h, s); gl.compileShader(h); if (!gl.getShaderParameter(h, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(h)); gl.attachShader(prog, h); } gl.linkProgram(prog); if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { canvas.remove(); return; } gl.useProgram(prog);
+const prog = gl.createProgram(); for (const [t, s] of [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, FS]]) { const h = gl.createShader(t); gl.shaderSource(h, s); gl.compileShader(h); if (!gl.getShaderParameter(h, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(h)); gl.attachShader(prog, h); } gl.linkProgram(prog); if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return lost(); gl.useProgram(prog);
 const U = Object.fromEntries(['uT', 'uTime', 'uBoom', 'uShard', 'uRot', 'uLight', 'uPlace', 'uAlpha'].map(n => [n, gl.getUniformLocation(prog, n)]));
 const quad = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, quad); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -.7, 1, -.9, -.6, .9, .8, .7]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
 const sb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, sb); gl.bufferData(gl.ARRAY_BUFFER, seeds, gl.STATIC_DRAW); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 0, 0); gl.vertexAttribDivisor(1, 1);
-const bind = (name, at) => { gl.bindBuffer(gl.ARRAY_BUFFER, buffer(name)); [[4, 0], [3, 4], [3, 7], [4, 10]].forEach(([n, o], i) => { gl.enableVertexAttribArray(at + i); gl.vertexAttribPointer(at + i, n, gl.FLOAT, false, F * 4, o * 4); gl.vertexAttribDivisor(at + i, 1); }); };
+const bind = (name, at) => { gl.bindBuffer(gl.ARRAY_BUFFER, SHAPES[name].buf); [[4, 0], [3, 4], [3, 7], [4, 10]].forEach(([n, o], i) => { gl.enableVertexAttribArray(at + i); gl.vertexAttribPointer(at + i, n, gl.FLOAT, false, F * 4, o * 4); gl.vertexAttribDivisor(at + i, 1); }); };
 gl.enable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
 
 /* ── where the shards stand ── */
-const stages = [...document.querySelectorAll('[data-shape]')], ptr = { x: 0, y: 0, sx: 0, sy: 0 }; let W, H, dpr = min(devicePixelRatio || 1, small ? 2 : 1.75), boom = calm.matches ? 0 : 1.5, push = 0, alive = 0, drag = 0, turn = 0, last = 0, slow = 0, pair = '';
+const stages = [...document.querySelectorAll('[data-shape]')], ptr = { x: 0, y: 0, sx: 0, sy: 0 }; let W, H, dpr = min(devicePixelRatio || 1, small ? 2 : 1.75), boom = calm.matches ? 0 : 1.5, push = 0, alive = 0, drag = 0, turn = 0, last = 0, slow = 0, heavy = 0, pair = '';
 const size = () => { W = innerWidth; H = canvas.clientHeight || innerHeight; canvas.width = W * dpr; canvas.height = H * dpr; gl.viewport(0, 0, canvas.width, canvas.height); };
 function where() {
   const r = stages.map(s => { const b = s.getBoundingClientRect(); return { n: s.dataset.shape, x: b.left + b.width / 2, y: b.top + b.height / 2, s: min(b.width, b.height), a: Number(s.dataset.alpha ?? 1) }; }).filter(s => s.s > 0), m = H * .5; /* a stage hidden at this screen size has no place, so it is left out */
@@ -103,10 +107,10 @@ function where() {
   const k = (m - r[i].y) / (r[i + 1].y - r[i].y); return { a: r[i], b: r[i + 1], t: ease(clamp(small ? (k - .4) / .24 : (k - .28) / .44)) };
 }
 function draw(now) {
-  const dt = min(.05, (now - last) / 1000 || .016); last = now; const still = calm.matches; if (!still) alive += dt;
+  const gap = (now - last) / 1000 || .016, dt = min(.05, gap); last = now; const still = calm.matches; if (!still) alive += dt;
   boom = max(0, boom + push * dt); push -= dt * 9; if (push < -1.7) push = -1.7; if (boom === 0) push = 0;
   ptr.sx += (ptr.x - ptr.sx) * min(1, dt * 5); ptr.sy += (ptr.y - ptr.sy) * min(1, dt * 5); turn += (drag - turn) * min(1, dt * 7);
-  const { a, b, t: t0 } = where(), t = still ? Math.round(t0) : t0, A = SHAPES[a.n], B = SHAPES[b.n], key = a.n + b.n; if (key !== pair) { bind(a.n, 2); bind(b.n, 6); pair = key; }
+  let { a, b, t: t0 } = where(); if (!SHAPES[a.n].buf) { a = b; t0 = 1; } if (!SHAPES[b.n].buf) { b = a; t0 = 0; } if (!SHAPES[a.n].buf) { gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); return; } const t = still ? Math.round(t0) : t0, A = SHAPES[a.n], B = SHAPES[b.n], key = a.n + b.n; if (key !== pair) { bind(a.n, 2); bind(b.n, 6); pair = key; }
   const pose = s => [s.yaw + (s.spin ? alive * s.spin % (PI * 2) : sin(alive * .55) * s.sway), s.pitch, s.roll], P = pose(A), Q = pose(B), px = mix(a.s * A.size, b.s * B.size, t), cx = mix(a.x, b.x, t), cy = mix(a.y, b.y, t);
   gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
   gl.uniform1f(U.uT, t); gl.uniform1f(U.uTime, alive); gl.uniform1f(U.uBoom, boom); gl.uniform1f(U.uShard, .0215); gl.uniform1f(U.uAlpha, mix(a.a, b.a, t) * (1 - .55 * sin(PI * t)));
@@ -114,12 +118,15 @@ function draw(now) {
   gl.uniform4f(U.uPlace, cx / W * 2 - 1, 1 - cy / H * 2, px / W * 2, px / H * 2); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, N);
   /* a phone that cannot keep up gets fewer pixels, not a stutter */
   if (dt > .030) slow++; else slow = max(0, slow - .5); if (slow > 45 && dpr > 1) { dpr = max(1, dpr - .4); slow = 0; size(); }
+  /* two seconds of slow frames, even at the lowest quality: give the phone back to the visitor */
+  heavy = gap > .045 ? heavy + min(gap, .3) : max(0, heavy - gap); if (heavy > 2 && dpr <= 1 && !window.KEEP3D) lost();
 }
-let frame = 0; const loop = now => { draw(now); frame = calm.matches && !boom ? 0 : requestAnimationFrame(loop); }, wake = () => { if (!frame && !document.hidden) { last = performance.now(); frame = requestAnimationFrame(loop); } };
+let frame = 0; const loop = now => { draw(now); frame = gone || calm.matches && !boom ? 0 : requestAnimationFrame(loop); }, wake = () => { if (!frame && !gone && !document.hidden) { last = performance.now(); frame = requestAnimationFrame(loop); } };
 document.addEventListener('visibilitychange', () => { if (document.hidden) { cancelAnimationFrame(frame); frame = 0; } else wake(); });
 addEventListener('scroll', wake, { passive: true }); addEventListener('resize', () => { size(); wake(); });
 addEventListener('pointermove', e => { ptr.x = e.clientX / W * 2 - 1; ptr.y = e.clientY / H * 2 - 1; }, { passive: true });
 canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); cancelAnimationFrame(frame); frame = -1; lost(); });
-window.SHARDS = { now() { const { a, b, t } = where(); return t < .5 ? a.n : b.n; }, burst(p = 3.1) { if (!calm.matches) { push = p; wake(); } }, spin(v) { drag += v; } };
-document.fonts.load('900 480px "Barlow Condensed"', '₹0V').catch(() => {}).finally(() => { size(); wake(); (window.requestIdleCallback ?? setTimeout)(() => Object.keys(SHAPES).forEach((n, i) => setTimeout(() => { buffer(n); pair = ''; }, i * 60))); });
+const API = { now() { const { a, b, t } = where(); return t < .5 ? a.n : b.n; }, burst(p = 3.1) { if (!calm.matches) { push = p; wake(); } }, spin(v) { drag += v; } };
+/* the shape on screen first, then the rest in page order */
+(async () => { size(); const names = [...new Set([where().a.n, ...stages.map(s => s.dataset.shape), ...Object.keys(SHAPES)])]; await build(names[0]); if (!canvas.isConnected) return; window.SHARDS = API; wake(); dispatchEvent(new Event('shards-ready')); for (const n of names.slice(1)) { await rest(); await build(n); wake(); } })();
 })();

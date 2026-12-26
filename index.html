@@ -2,22 +2,20 @@
 <html lang="en-IN">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Omega Bug Check: find the bugs losing you orders</title>
 <meta name="description" content="I test small online shops on phone and desktop screens, then send a report with a picture and a fix for each problem.">
 <meta name="theme-color" content="#050506">
-<meta property="og:title" content="Find the bugs losing you orders"><meta property="og:description" content="I test small online shops and send a report with a picture and a fix for each problem."><meta property="og:image" content="https://vishnu1609.github.io/omega-bug-check/img/share.jpg"><meta property="og:type" content="website">
+<meta property="og:title" content="Find the bugs losing you orders"><meta property="og:description" content="I test small online shops and send a report with a picture and a fix for each problem."><meta property="og:image" content="https://vishnu1609.github.io/omega-bug-check/img/share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Find the bugs losing you orders, next to a beetle made of shards"><meta property="og:url" content="https://vishnu1609.github.io/omega-bug-check/"><meta property="og:type" content="website">
 <link rel="icon" href="img/icon.svg">
-<script>
-/* if the page's own scripts fail or are very slow, fall back to the plain page instead of hiding text */
-document.documentElement.classList.add('js'); window.plain = function () { document.documentElement.classList.remove('js'); };
-setTimeout(function () { if (!window.READY) window.plain(); }, 8000);
-</script>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;900&family=Space+Grotesk:wght@400;500&display=swap" rel="stylesheet">
+<link rel="preload" href="fonts/barlow-900.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="fonts/grotesk-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="fonts/fonts.css">
 <link rel="stylesheet" href="style.css">
+<script src="boot.js"></script>
 </head>
 <body>
+<a class="skip" href="#main">Skip to the main part</a>
 <canvas id="shards" aria-hidden="true"></canvas>
 <nav class="rail" aria-label="Main">
   <a class="logo" href="#top" aria-label="Omega Bug Check, back to top">OBC</a>
@@ -28,7 +26,7 @@ setTimeout(function () { if (!window.READY) window.plain(); }, 8000);
   <i class="track"><i></i></i>
 </nav>
 
-<main>
+<main id="main" tabindex="-1">
 <section class="hero" id="top">
   <p class="langs" id="langs" hidden></p>
   <div class="copy">
@@ -41,7 +39,7 @@ setTimeout(function () { if (!window.READY) window.plain(); }, 8000);
     </form>
     <p class="plain"><a class="btn" href="#book">Get a free check</a></p>
   </div>
-  <button class="stage" data-shape="bug" id="bug" type="button" aria-label="A beetle made of shards. Press to smash it."><img class="still" src="img/beetle.webp" width="720" height="720" alt="" loading="lazy"></button>
+  <button class="stage" data-shape="bug" id="bug" type="button" aria-label="A beetle made of shards. Press to smash it."><img class="still" src="img/beetle.webp" width="420" height="420" alt=""></button>
   <p class="hint up" id="hint" role="status">Tap the bug to smash it. Drag to turn it.</p>
 </section>
 
@@ -78,10 +76,10 @@ setTimeout(function () { if (!window.READY) window.plain(); }, 8000);
     <p class="up"><a class="btn" href="sample/">Read the full sample report</a></p>
   </div>
   <div class="wheel" id="wheel">
-    <figure><img src="img/leaked-text.jpg" width="780" height="1120" alt="Shop page with a red box around a product priced ₹NaN"></figure>
-    <figure><img src="img/broken-image.jpg" width="780" height="1120" alt="Shop page with a red box around a missing product picture" loading="lazy"></figure>
-    <figure><img src="img/sideways-scroll.jpg" width="780" height="1120" alt="Product page with a size table running off the phone screen" loading="lazy"></figure>
-    <figure><img src="img/broken-link.jpg" width="780" height="1120" alt="Shop menu with a red box around the size guide link" loading="lazy"></figure>
+    <figure><img src="img/leaked-text.webp" width="780" height="1120" alt="Shop page with a red box around a product priced ₹NaN" loading="lazy"></figure>
+    <figure><img src="img/broken-image.webp" width="780" height="1120" alt="Shop page with a red box around a missing product picture" loading="lazy"></figure>
+    <figure><img src="img/sideways-scroll.webp" width="780" height="1120" alt="Product page with a size table running off the phone screen" loading="lazy"></figure>
+    <figure><img src="img/broken-link.webp" width="780" height="1120" alt="Shop menu with a red box around the size guide link" loading="lazy"></figure>
   </div>
   <p class="note">From Neelam Threads, a practice shop I built with bugs in it. It is not a customer.</p>
 </section>
@@ -94,7 +92,7 @@ setTimeout(function () { if (!window.READY) window.plain(); }, 8000);
     <p class="up">I never open checkout, place an order or enter payment details.</p>
   </div>
   <i class="stage" data-shape="cart"></i>
-  <div class="film"><div class="tilt"><div class="device"><video poster="img/cart-fails.jpg" width="390" height="844" muted loop playsinline preload="metadata" aria-label="Recording: Add to cart is pressed on a kurta, then the cart page says it is empty"><source src="img/cart.mp4" type="video/mp4"><source src="img/cart.webm" type="video/webm"></video></div></div><button class="toggle" type="button" hidden>Pause the film</button></div>
+  <div class="film"><div class="tilt"><div class="device"><video poster="img/cart-fails.webp" width="390" height="844" muted loop playsinline preload="metadata" aria-label="Recording: Add to cart is pressed on a kurta, then the cart page says it is empty"><source src="img/cart.mp4" type="video/mp4"><source src="img/cart.webm" type="video/webm"></video></div></div><button class="toggle" type="button" hidden>Pause the film</button></div>
 </section>
 
 <section class="who" id="who">
@@ -163,6 +161,6 @@ setTimeout(function () { if (!window.READY) window.plain(); }, 8000);
 </section>
 </main>
 <footer><p>Omega Bug Check</p><p>I test shops I have permission to test, and nothing else.</p><p><a href="terms.html">Privacy and terms</a></p></footer>
-<script src="settings.js"></script><script src="lang.js"></script><script src="shards.js" onerror="document.documentElement.classList.add('flat')"></script><script src="page.js" onerror="plain()"></script>
+<script src="settings.js"></script><script src="lang.js"></script><script src="page.js"></script>
 </body>
 </html>

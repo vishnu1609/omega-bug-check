@@ -2,6 +2,7 @@
 window.WORDS = {
  "Omega Bug Check: find the bugs losing you orders": "Omega Bug Check: वे गड़बड़ियाँ ढूँढें जिनसे आपके ऑर्डर छूट रहे हैं",
  "Omega Bug Check, back to top": "Omega Bug Check, ऊपर जाएँ",
+ "Skip to the main part": "मुख्य भाग पर जाएँ",
  "Main": "मुख्य मेन्यू",
  "Try it": "आज़माएँ",
  "Report": "रिपोर्ट",

@@ -1,1 +1,15 @@
-{ "name": "omega-bug-check", "private": true, "type": "module", "scripts": { "test": "playwright test" }, "devDependencies": { "@playwright/test": "1.64.1" } }
+{
+  "name": "omega-bug-check",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "playwright test",
+    "score": "node tests/score.mjs"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.64.1",
+    "chrome-launcher": "^1.2.3",
+    "lighthouse": "^13.9.1"
+  }
+}

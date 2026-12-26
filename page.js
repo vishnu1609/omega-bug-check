@@ -1,6 +1,7 @@
 /* t() comes from lang.js; without that file the page is simply English */
 window.t ??= (words, n) => words.replace('{n}', n);
 const $ = q => document.querySelector(q), $$ = q => [...document.querySelectorAll(q)], root = document.documentElement, quiet = matchMedia('(prefers-reduced-motion: reduce)');
+root.classList.add('js');
 
 /* a chosen language: swap every phrase that lang/ knows, before anything else touches the words */
 if (window.LANG && window.WORDS) {
@@ -34,7 +35,11 @@ const read = () => { const max = root.scrollHeight - innerHeight; root.style.set
 addEventListener('scroll', read, { passive: true }); read();
 
 /* no 3D: a still beetle stands in, and nothing invites a tap that would do nothing */
-const flat = () => { root.classList.add('flat'); $('#bug').disabled = true; $('#bug').setAttribute('aria-hidden', 'true'); }; if (!window.SHARDS) flat(); addEventListener('shards-lost', flat);
+const flat = () => { root.classList.remove('soon'); root.classList.add('flat'); $('#bug').disabled = true; $('#bug').setAttribute('aria-hidden', 'true'); };
+/* the 3D is the heaviest part, so it loads last, after the page can be read and used; the still beetle holds its place. People saving data keep the still one. */
+root.classList.add('soon'); addEventListener('shards-lost', flat); addEventListener('shards-ready', () => root.classList.remove('soon'));
+const add3D = () => { const s = document.createElement('script'); s.src = 'shards.js'; s.onerror = flat; document.body.append(s); };
+if (navigator.connection?.saveData) flat(); else { const later = () => (window.requestIdleCallback ?? (f => setTimeout(f, 200)))(add3D, { timeout: 2000 }); if (document.readyState === 'complete') later(); else addEventListener('load', later); }
 
 /* the beetle: drag to turn, tap to smash */
 const bug = $('#bug'); let from = null, moved = 0, smashed = 0;
@@ -105,4 +110,4 @@ $('#copy').addEventListener('click', async () => {
   try { await navigator.clipboard.writeText(m); done = true; } catch { message.hidden = false; message.select(); try { done = document.execCommand('copy'); } catch { /* shown for copying by hand */ } }
   message.hidden = done; tell(done ? 'Copied. Paste it into WhatsApp or an email to me, using the details below.' : 'Your phone did not let me copy. Press and hold the message below to copy it.');
 });
-window.READY = true;
+window.READY = true; window.EARLY?.requestSubmit();
