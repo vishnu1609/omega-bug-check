@@ -5,7 +5,8 @@ concurrency: { group: "${{ github.workflow }}-${{ github.ref }}", cancel-in-prog
 jobs:
   test:
     name: ${{ matrix.browser }}
-    runs-on: ubuntu-latest
+    # WebKit and Firefox run on a Mac: the Linux machines have no 3D for Firefox and do not play the film in WebKit
+    runs-on: ${{ matrix.browser == 'chromium' && 'ubuntu-latest' || 'macos-latest' }}
     timeout-minutes: 15
     strategy: { fail-fast: false, matrix: { browser: [chromium, webkit, firefox] } }
     steps:
