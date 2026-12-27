@@ -12,7 +12,7 @@ if (window.LANG && window.WORDS) {
 /* settings.js: free checks left, and the photo. If that file is missing or wrong, the page keeps its plain words, which stay true. */
 const { freeUsed, photo } = window.SETTINGS ?? {}, spare = Number.isInteger(freeUsed) && freeUsed >= 0 && freeUsed <= 3 ? 3 - freeUsed : null;
 if (spare) { $('#spots').hidden = false; $('#spots').textContent = t('{n} of 3 free checks left.', spare); }
-if (spare === 0) { $('#deal').textContent = t('One price for a shop'); $('#cost').textContent = t('₹4,000 a shop.'); $('#swap').hidden = true; $('#priced').dataset.shape = 'report'; $$('.go').forEach(a => { a.textContent = t('Get my shop checked'); }); $('#why').remove(); $('.go-tab span').textContent = t('Get checked'); }
+if (spare === 0) { $('#deal').textContent = t('One price for a shop'); $('#cost').textContent = t('₹4,000 a shop.'); $('#swap').hidden = true; $('#priced').dataset.shape = 'report'; $$('.go').forEach(a => { a.textContent = t('Get my shop checked'); }); $('#why').remove(); $('.go-tab .few').textContent = t('Get checked'); }
 if (photo) { const img = new Image(); img.alt = 'Vishnu'; img.onload = () => { $('#photo').replaceChildren(img); root.classList.add('has-photo'); }; img.src = photo; }
 
 /* section headings settle letter by letter; the first headline is simply there, complete, from the first paint. A screen reader gets the whole sentence. */
@@ -27,8 +27,8 @@ $$('h2, .up').forEach(el => seenOnce.observe(el));
 /* these values go only on the parts that use them: set on the whole page, they made the browser restyle everything at each scroll step */
 const leaning = $$('.tilt, .page'), bar = $('.track i'); addEventListener('pointermove', e => { if (quiet.matches) return; const x = (e.clientX / innerWidth * 2 - 1).toFixed(3), y = (e.clientY / innerHeight * 2 - 1).toFixed(3); for (const el of leaning) { el.style.setProperty('--px', x); el.style.setProperty('--py', y); } }, { passive: true });
 /* the menu marks only the part on screen. The cart film belongs to the report; parts without a tab mark nothing. Free check is a button, so it never looks marked. */
-const tabs = $$('.rail a:not(.logo)'), parts = $$('main > section'), home = { cart: 'report' };
-const read = () => { const max = root.scrollHeight - innerHeight; bar.style.setProperty('--read', max > 0 ? Math.min(1, scrollY / max) : 0); const part = parts.findLast(s => s.getBoundingClientRect().top < innerHeight * .5)?.id, at = home[part] ?? part; if (at === read.at) return; read.at = at; tabs.forEach(a => { const on = a.hash === `#${at}`; a.classList.toggle('on', on && !a.classList.contains('main')); if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); }); };
+const tabs = $$('.rail a:not(.logo, .peek)'), parts = $$('main > section'), home = { cart: 'report' };
+const read = () => { const max = root.scrollHeight - innerHeight; bar.style.setProperty('--read', max > 0 ? Math.min(1, scrollY / max) : 0); const part = parts.findLast(s => s.getBoundingClientRect().top < innerHeight * .5)?.id, at = home[part] ?? part; if (at === read.at) return; root.classList.toggle('past', part !== 'top'); read.at = at; tabs.forEach(a => { const on = a.hash === `#${at}`; a.classList.toggle('on', on && !a.classList.contains('main')); if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); }); };
 addEventListener('scroll', read, { passive: true }); read();
 
 /* the 3D is the heaviest part and only decorates the sections below, so it loads last. Without a graphics chip, or for people saving data or asking for less motion, it stays off. */
@@ -59,7 +59,7 @@ const count = n => { left.textContent = n; left.classList.remove('hit'); void le
 /* the big heading tells the truth too: broken, then working */
 const title = $('.play h2'), BROKEN = title.querySelector('.said').textContent, retitle = text => { if (title.querySelector('.said').textContent === text) return; dress(title, text); act(title, 'fresh', 400); };
 /* the shards make a tick beside the phone. On a small screen there is no room beside it, and a tick over the shop would hide what was mended. */
-const shape = name => window.SHARDS?.swap($('.orbit'), innerWidth > 900 ? name : 'ring');
+const shape = name => window.SHARDS?.swap($('.orbit'), name === 'ring' || innerWidth > 900 ? name : 'halo');
 const says = () => say.classList.toggle('ok', fixed.size > 0);
 function fix(name) {
   if (fixed.has(name)) return; fixed.add(name); $$(`[data-bug="${name}"]`).forEach(el => { el.classList.remove('broke'); el.classList.add('done'); }); if (name === 'cart') $('.count span').textContent = '1';

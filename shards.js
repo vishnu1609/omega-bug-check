@@ -21,7 +21,7 @@ function cart() {
   const at = (u, v, side) => [mix(mix(-.62, -.42, 1 - v), mix(.86, .66, 1 - v), u), mix(-.18, .46, v), side * mix(.30, .42, v)];
   for (const s of [-1, 1]) { for (let i = 0; i <= 7; i++) T([at(i / 7, 0, s), at(i / 7, 1, s)], .016, GREY, 2.2); for (const v of [0, .33, .66, 1]) T([at(0, v, s), at(1, v, s)], v === 1 ? .034 : .016, v === 1 ? WHITE : GREY, v === 1 ? 4.5 : 2.2); T([[-1.02, .74, s * .42], [-.80, .72, s * .42], at(0, 1, s), at(0, 0, s), [-.34, -.44, s * .3], [.66, -.44, s * .3]], .032, WHITE, 3.6); for (const x of [-.28, .60]) out.push([2.4, ball([x, -.62, s * .3], [.12, .12, .05], ICE)]); }
   for (const v of [0, .33, .66, 1]) for (const u of [0, 1]) T([at(u, v, -1), at(u, v, 1)], v === 1 ? .034 : .016, v === 1 ? WHITE : GREY, 3);
-  for (let i = 1; i < 5; i++) T([at(i / 5, 0, -1), at(i / 5, 0, 1)], .016, GREY, 2); T([[-1.02, .74, -.42], [-1.02, .74, .42]], .05, ROSE, 6);
+  for (let i = 1; i < 5; i++) T([at(i / 5, 0, -1), at(i / 5, 0, 1)], .016, GREY, 2); T([[-1.02, .74, -.42], [-1.02, .74, .42]], .05, ICE, 6);
   return out;
 }
 function report() {
@@ -35,11 +35,12 @@ function words(text, front = () => random() < .2 ? GREY : WHITE, rim = ICE) {
   const c = document.createElement('canvas'), x = c.getContext('2d', { willReadFrequently: true }); c.width = 700; c.height = 460; x.font = '900 480px "Barlow Condensed", sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(text, 350, 250); const d = x.getImageData(0, 0, 700, 460).data, on = (a, b) => d[((b | 0) * 700 + (a | 0)) * 4 + 3] > 128, put = (a, b, z) => [(a - 350) / 230, (230 - b) / 230, z];
   return [[74, () => { const a = random() * 700, b = random() * 460, f = random() < .82 ? 1 : -1; return on(a, b) ? { p: put(a, b, f * .16), n: [0, 0, f], c: front(), s: 1 } : null; }], [26, () => { const a = random() * 690 + 5, b = random() * 450 + 5; if (!on(a, b)) return null; const nx = on(a - 4, b) - on(a + 4, b), ny = on(a, b + 4) - on(a, b - 4); return nx || ny ? { p: put(a, b, random() * .32 - .16), n: unit([nx, ny, 0]), c: rim, s: .8 } : null; }]];
 }
-const ring = () => [[1, () => { const a = random() * PI * 2, r = 1.16 + (random() - .5) * .16, k = (random() - .5) * .5; return { p: [cos(a) * r, k * .5 + sin(a * 2) * .10, sin(a) * r], n: unit([cos(a), .8, sin(a)]), c: random() < .18 ? ROSE : random() < .4 ? ICE : GREY, s: .55 }; }]];
-const floor = () => [[1, () => { const x = random() * 6 - 3, z = random() * 3.4 - 2.2; return { p: [x, -.98 + sin(x * 2.1 + z) * .10 + cos(z * 2.7) * .08, z], n: unit([.2 * sin(x * 9), 1, .5]), c: random() < .10 ? ICE : random() < .03 ? ROSE : DIM, s: .55 }; }]];
+/* rose means a bug, so only the ring round the broken shop has it */
+const ring = (some = ROSE) => [[1, () => { const a = random() * PI * 2, r = 1.16 + (random() - .5) * .16, k = (random() - .5) * .5; return { p: [cos(a) * r, k * .5 + sin(a * 2) * .10, sin(a) * r], n: unit([cos(a), .8, sin(a)]), c: random() < .18 ? some : random() < .4 ? ICE : GREY, s: .55 }; }]];
+const floor = () => [[1, () => { const x = random() * 6 - 3, z = random() * 3.4 - 2.2; return { p: [x, -.98 + sin(x * 2.1 + z) * .10 + cos(z * 2.7) * .08, z], n: unit([.2 * sin(x * 9), 1, .5]), c: random() < .12 ? ICE : DIM, s: .55 }; }]];
 
 /* yaw, pitch, roll at rest; sway is how far it swings; size 1 fills the stage */
-const SHAPES = { ring: { make: ring, yaw: 0, pitch: .34, roll: .12, sway: 0, spin: .35, size: .52 }, floor: { make: floor, yaw: 0, pitch: .12, roll: 0, sway: .05, size: .42 }, cart: { make: cart, yaw: -.55, pitch: .26, roll: 0, sway: .40, size: .46 }, report: { make: report, yaw: -.42, pitch: .10, roll: .05, sway: .26, size: .46 }, price: { make: () => words('₹0'), yaw: -.32, pitch: .08, roll: 0, sway: .30, size: .41 }, tick: { make: tick, yaw: -.4, pitch: .1, roll: 0, sway: .42, size: .50 } };
+const SHAPES = { ring: { make: ring, yaw: 0, pitch: .34, roll: .12, sway: 0, spin: .35, size: .52 }, halo: { make: () => ring(WHITE), yaw: 0, pitch: .34, roll: .12, sway: 0, spin: .35, size: .52 }, floor: { make: floor, yaw: 0, pitch: .12, roll: 0, sway: .05, size: .42 }, cart: { make: cart, yaw: -.55, pitch: .26, roll: 0, sway: .40, size: .46 }, report: { make: report, yaw: -.42, pitch: .10, roll: .05, sway: .26, size: .46 }, price: { make: () => words('₹0'), yaw: -.32, pitch: .08, roll: 0, sway: .30, size: .41 }, tick: { make: tick, yaw: -.4, pitch: .1, roll: 0, sway: .42, size: .50 } };
 /* the tick beside the mended phone: same shards, smaller, clear of the shop's words */
 SHAPES.badge = { ...SHAPES.tick, of: 'tick', size: .165, dx: .41, dy: .20 }; const cut = n => SHAPES[n] && SHAPES[SHAPES[n].of ?? n];
 const seeds = new Float32Array(N * 4); for (let i = 0; i < N * 4; i++) seeds[i] = random();
@@ -49,7 +50,7 @@ async function build(name) {
   const s = cut(name); if (s.buf) return; if (name === 'price') await document.fonts.load('900 480px "Barlow Condensed"', '₹0').catch(() => {}); let began = performance.now(); const parts = s.make(), sum = parts.reduce((a, p) => a + p[0], 0), data = new Float32Array(N * F), dust = N * .05 | 0;
   for (let i = 0; i < N; i++) {
     if (!(i & 31) && performance.now() - began > 5) { await rest(); began = performance.now(); }
-    let q = null; if (i < dust) q = { p: [random() * 4.4 - 2.2, random() * 3.2 - 1.6, random() * 2 - 1.2], n: unit([random() - .5, random() - .5, random()]), c: i % 9 ? DIM : ROSE, s: .42 };
+    let q = null; if (i < dust) q = { p: [random() * 4.4 - 2.2, random() * 3.2 - 1.6, random() * 2 - 1.2], n: unit([random() - .5, random() - .5, random()]), c: i % 9 ? DIM : ICE, s: .42 };
     for (let tries = 0; !q && tries < 400; tries++) { let k = random() * sum, j = 0; while (j < parts.length - 1 && k > parts[j][0]) k -= parts[j++][0]; q = parts[j][1](); }
     q ||= { p: [0, 0, 0], n: [0, 0, 1], c: DIM, s: 0 }; data.set([...q.p, q.s * (small ? 1.22 : 1), ...q.n, ...q.c], i * F);
   }
@@ -76,7 +77,7 @@ void main(){
   vec3 c=mix(cA,cB,t);
   /* white and grey shards are metal and mirror a bright studio; blue ones are glass, clear when seen flat on and bright at a slant */
   vec3 r=reflect(vec3(0,0,-1),n); float room=smoothstep(.45,.98,.5+.5*sin(r.y*5.2+r.x*3.1+uRot.x*2.))*uFine, slant=pow(1.-min(abs(n.z),1.),2.), glass=step(c.r*1.7,c.b)*uFine;
-  vCol=c*(.11+.64*lit)+spec*.42*(c*.5+.5)+c*room*.34+vec3(.95,.30,.58)*slant*.10*uFine; vCol*=mix(.10,1.,smoothstep(-.05,.28,face+wild*.6)); vFade=mix(1.,.66+.34*slant,glass); vQ=corner;
+  vCol=c*(.11+.64*lit)+spec*.42*(c*.5+.5)+c*room*.34+vec3(.36,.72,.92)*slant*.10*uFine; vCol*=mix(.10,1.,smoothstep(-.05,.28,face+wild*.6)); vFade=mix(1.,.66+.34*slant,glass); vQ=corner;
   float w=1.-p.z*.27; gl_Position=vec4(uPlace.xy*w+p.xy*uPlace.zw,-p.z*.12*w,w);
   /* shards fade away over small text, wherever they fly */
   vec2 at=(gl_Position.xy/w*vec2(.5,-.5)+.5)*uView; float clear=1.; for(int i=0;i<8;i++) clear=min(clear,smoothstep(0.,26.,length(max(max(uQuiet[i].xy-at,at-uQuiet[i].zw),0.)))); vFade*=mix(.07,1.,clear); if(float(gl_InstanceID)<uDust) vFade=0.;
