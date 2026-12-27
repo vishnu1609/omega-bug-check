@@ -82,7 +82,7 @@ if (big.showModal) { grow.hidden = false; wheel.classList.add('can'); wheel.addE
 
 /* the cart film plays only while it is on screen, and never by itself for people who asked for less motion */
 const film = $('.film video'), toggle = $('.toggle'); let wanted = !quiet.matches, visible = false;
-const label = () => { toggle.lastChild.textContent = t(wanted ? 'Pause the film' : 'Play the film'); toggle.classList.toggle('paused', !wanted); }, run = () => { if (wanted && visible) film.play().catch(() => {}); else film.pause(); }; toggle.hidden = false; label();
+const label = () => { toggle.lastChild.textContent = t(wanted ? 'Pause the film' : 'Play the film'); toggle.classList.toggle('paused', !wanted); }, run = () => { if (wanted && visible) film.play().catch(() => {}); else if (!film.paused) film.pause(); /* pausing a film that never played makes Safari fetch it */ }; toggle.hidden = false; label();
 new IntersectionObserver(([e]) => { visible = e.isIntersecting; run(); }).observe(film); toggle.addEventListener('click', () => { wanted = !wanted; label(); run(); });
 
 /* ── the enquiry: WhatsApp first, email second, copy when no app opens. The page itself stores and sends nothing. ── */
