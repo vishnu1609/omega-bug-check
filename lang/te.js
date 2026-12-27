@@ -12,7 +12,7 @@ window.WORDS = {
  "Get checked": "చెక్ చేయించండి",
  "Find the bugs": "ఆర్డర్లు పోగొట్టే",
  "losing you orders": "తప్పులను పట్టుకోండి",
- "I test small online shops on phone and desktop screens, then send you a report with a picture and a fix for each problem.": "చిన్న ఆన్‌లైన్ షాపులను ఫోన్, కంప్యూటర్ స్క్రీన్లలో పరీక్షిస్తాను. ప్రతి సమస్యకు ఫోటో, పరిష్కారంతో మీకు రిపోర్ట్ పంపిస్తాను.",
+ "I test small online shops on phone and desktop screens, then send you a report with pictures, and a fix for each problem.": "చిన్న ఆన్‌లైన్ షాపులను ఫోన్, కంప్యూటర్ స్క్రీన్లలో పరీక్షిస్తాను. ఫోటోలతో, ప్రతి సమస్యకు పరిష్కారంతో మీకు రిపోర్ట్ పంపిస్తాను.",
  "Your shop's address": "మీ షాప్ వెబ్‌సైట్ అడ్రస్",
  "Get a free check": "ఉచితంగా చెక్ చేయించండి",
  "Get my shop checked": "నా షాప్‌ను చెక్ చేయించండి",

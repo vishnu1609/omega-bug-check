@@ -12,7 +12,7 @@ window.WORDS = {
  "Get checked": "जाँच कराएँ",
  "Find the bugs": "ऑर्डर छुड़ाने वाली",
  "losing you orders": "गड़बड़ियाँ पकड़ें",
- "I test small online shops on phone and desktop screens, then send you a report with a picture and a fix for each problem.": "मैं छोटी ऑनलाइन दुकानों को फ़ोन और कंप्यूटर की स्क्रीन पर जाँचता हूँ, फिर हर दिक्कत की तस्वीर और उसे ठीक करने का तरीका रिपोर्ट में भेजता हूँ।",
+ "I test small online shops on phone and desktop screens, then send you a report with pictures, and a fix for each problem.": "मैं छोटी ऑनलाइन दुकानों को फ़ोन और कंप्यूटर की स्क्रीन पर जाँचता हूँ, फिर तस्वीरों के साथ रिपोर्ट भेजता हूँ, जिसमें हर दिक्कत को ठीक करने का तरीका होता है।",
  "Your shop's address": "आपकी दुकान की वेबसाइट का पता",
  "Get a free check": "मुफ़्त जाँच कराएँ",
  "Get my shop checked": "मेरी दुकान की जाँच कराएँ",
