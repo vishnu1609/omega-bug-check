@@ -78,7 +78,7 @@ $('.next').addEventListener('click', e => { if (!early(e)) window.SHARDS?.lead()
 const wheel = $('#wheel'), cards = $$('#wheel figure'), names = $$('.names button'), fact = $('#fact'); let now = 0; const grow = $('.grow'), big = $('#big');
 function turn(i) { const to = (i + cards.length) % cards.length; wheel.style.setProperty('--way', to < now ? -1 : 1); now = to; cards.forEach((c, k) => { c.classList.toggle('now', k === now); c.setAttribute('aria-hidden', String(k !== now)); }); names.forEach((b, k) => b.setAttribute('aria-pressed', String(k === now))); fact.textContent = names[now].dataset.fact; }
 names.forEach((b, i) => b.addEventListener('click', () => turn(i))); turn(0);
-if (big.showModal) { grow.hidden = false; wheel.classList.add('can'); wheel.addEventListener('click', () => { const from = cards[now].querySelector('img'), to = big.querySelector('img'); to.src = from.currentSrc || from.src; to.alt = from.alt; big.showModal(); }); big.addEventListener('click', () => big.close()); }
+if (big.showModal) { grow.hidden = false; wheel.classList.add('can'); wheel.addEventListener('click', () => { const from = cards[now].querySelector('img'), to = big.querySelector('img') ?? big.appendChild(new Image()); to.src = from.currentSrc || from.src; to.alt = from.alt; big.showModal(); }); big.addEventListener('click', () => big.close()); }
 
 /* the cart film plays only while it is on screen, and never by itself for people who asked for less motion */
 const film = $('.film video'), toggle = $('.toggle'); let wanted = !quiet.matches, visible = false;
