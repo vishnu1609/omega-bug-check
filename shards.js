@@ -40,8 +40,8 @@ const floor = () => [[1, () => { const x = random() * 6 - 3, z = random() * 3.4 
 
 /* yaw, pitch, roll at rest; sway is how far it swings; size 1 fills the stage */
 const SHAPES = { ring: { make: ring, yaw: 0, pitch: .34, roll: .12, sway: 0, spin: .35, size: .52 }, floor: { make: floor, yaw: 0, pitch: .12, roll: 0, sway: .05, size: .42 }, cart: { make: cart, yaw: -.55, pitch: .26, roll: 0, sway: .40, size: .46 }, report: { make: report, yaw: -.42, pitch: .10, roll: .05, sway: .26, size: .46 }, price: { make: () => words('₹0'), yaw: -.32, pitch: .08, roll: 0, sway: .30, size: .41 }, me: { make: () => words('V', () => { const r = random(); return r < .62 ? ICE : r < .92 ? WHITE : ROSE; }, WHITE), yaw: -.34, pitch: .08, roll: 0, sway: .34, size: .52 }, tick: { make: tick, yaw: -.4, pitch: .1, roll: 0, sway: .42, size: .50 } };
-/* the tick that lands on the mended phone: same shards, smaller, off its corner */
-SHAPES.badge = { ...SHAPES.tick, of: 'tick', size: .27, dx: .24, dy: .27 }; const cut = n => SHAPES[n] && SHAPES[SHAPES[n].of ?? n];
+/* the tick beside the mended phone: same shards, smaller, clear of the shop's words */
+SHAPES.badge = { ...SHAPES.tick, of: 'tick', size: .165, dx: .41, dy: .20 }; const cut = n => SHAPES[n] && SHAPES[SHAPES[n].of ?? n];
 const seeds = new Float32Array(N * 4); for (let i = 0; i < N * 4; i++) seeds[i] = random();
 /* shapes are built a few milliseconds at a time, so a slow phone can still scroll and type meanwhile */
 const rest = () => new Promise(r => setTimeout(r));
@@ -61,14 +61,14 @@ precision highp float;
 layout(location=0) in vec2 corner; layout(location=1) in vec4 seed;
 layout(location=2) in vec4 pA; layout(location=3) in vec3 nA; layout(location=4) in vec3 cA; 
 layout(location=6) in vec4 pB; layout(location=7) in vec3 nB; layout(location=8) in vec3 cB; 
-uniform float uT, uTime, uBoom, uShard, uFine, uDust; uniform vec2 uView; uniform vec3 uRot, uLight; uniform vec4 uPlace, uQuiet[8]; out vec3 vCol; out float vFade; out vec2 vQ;
+uniform float uT, uTime, uShard, uFine, uDust; uniform vec2 uView; uniform vec3 uRot, uLight; uniform vec4 uPlace, uQuiet[8]; out vec3 vCol; out float vFade; out vec2 vQ;
 mat3 rx(float a){float s=sin(a),c=cos(a);return mat3(1,0,0, 0,c,s, 0,-s,c);} mat3 ry(float a){float s=sin(a),c=cos(a);return mat3(c,0,-s, 0,1,0, s,0,c);} mat3 rz(float a){float s=sin(a),c=cos(a);return mat3(c,s,0, -s,c,0, 0,0,1);}
 void main(){
   float t=smoothstep(seed.x*.45,seed.x*.45+.55,uT), loose=sin(3.14159*t);
   vec3 dir=normalize(seed.yzw-.5+vec3(.0001)), p=mix(pA.xyz,pB.xyz,t), n=normalize(mix(nA,nB,t)+dir*.24);
   p+=dir*loose*(.35+seed.y*.55)+cross(dir,p)*loose*.7;
-  p+=dir*uBoom*(1.1+seed.z*2.4); p.y-=uBoom*uBoom*seed.w*.5; p+=n*sin(uTime*1.3+seed.x*40.)*.007;
-  float wild=loose+min(uBoom,1.); n=normalize(n+dir*sin(uTime*3.+seed.y*30.)*wild*1.6);
+  p+=n*sin(uTime*1.3+seed.x*40.)*.007;
+  float wild=loose; n=normalize(n+dir*sin(uTime*3.+seed.y*30.)*wild*1.6);
   vec3 u=normalize(abs(n.y)<.9?cross(n,vec3(0,1,0)):cross(n,vec3(1,0,0))), v=cross(n,u); float a=seed.w*6.283; vec2 q=corner*(1.+(seed.yz-.5)*.7); q=mat2(cos(a),sin(a),-sin(a),cos(a))*q;
   float s=mix(pA.w,pB.w,t)*uShard*(.62+seed.z*.8); p+=(u*q.x+v*q.y)*s;
   mat3 R=rx(uRot.y)*ry(uRot.x)*rz(uRot.z); p=R*p; n=R*n; p.z=min(p.z,2.4);
@@ -87,14 +87,14 @@ const prog = link(VS, FS), aside = gl.getExtension('KHR_parallel_shader_compile'
 /* asking for the result too early would freeze the page until it is ready, so wait for it in the background */
 if (aside) while (!gl.isContextLost() && !gl.getProgramParameter(prog, aside.COMPLETION_STATUS_KHR)) await new Promise(r => setTimeout(r, 25));
 if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return lost(); gl.useProgram(prog);
-const U = Object.fromEntries(['uT', 'uTime', 'uBoom', 'uShard', 'uFine', 'uDust', 'uView', 'uRot', 'uLight', 'uPlace', 'uAlpha', 'uQuiet'].map(n => [n, gl.getUniformLocation(prog, n)]));
+const U = Object.fromEntries(['uT', 'uTime', 'uShard', 'uFine', 'uDust', 'uView', 'uRot', 'uLight', 'uPlace', 'uAlpha', 'uQuiet'].map(n => [n, gl.getUniformLocation(prog, n)]));
 const quad = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, quad); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -.7, 1, -.9, -.6, .9, .8, .7]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
 const sb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, sb); gl.bufferData(gl.ARRAY_BUFFER, seeds, gl.STATIC_DRAW); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 0, 0); gl.vertexAttribDivisor(1, 1);
 const bind = (name, at) => { gl.bindBuffer(gl.ARRAY_BUFFER, cut(name).buf); [[4, 0], [3, 4], [3, 7]].forEach(([n, o], i) => { gl.enableVertexAttribArray(at + i); gl.vertexAttribPointer(at + i, n, gl.FLOAT, false, F * 4, o * 4); gl.vertexAttribDivisor(at + i, 1); }); };
 gl.enable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
 
 /* ── where the shards stand ── */
-const stages = [...document.querySelectorAll('[data-shape]')], ptr = { x: 0, y: 0, sx: 0, sy: 0 }; let W, H, dpr = min(devicePixelRatio || 1, small ? 2 : 1.75), boom = 0, push = 0, alive = 0, last = 0, slow = 0, heavy = 0, rough = 0, sharp = 0, capped = false, pair = '', count = N, fine = 1, lead = 0, held = null; const swap = { el: null, from: '', t: 1 };
+const stages = [...document.querySelectorAll('[data-shape]')], ptr = { x: 0, y: 0, sx: 0, sy: 0 }; let W, H, dpr = min(devicePixelRatio || 1, small ? 2 : 1.75), alive = 0, last = 0, slow = 0, heavy = 0, rough = 0, sharp = 0, capped = false, pair = '', count = N, fine = 1, lead = 0, held = null; const swap = { el: null, from: '', t: 1 };
 /* a modest phone starts with fewer pixels instead of finding out the slow way */
 if (small && ((navigator.deviceMemory ?? 8) <= 3 || (navigator.hardwareConcurrency ?? 8) <= 4)) dpr = min(dpr, 1.5);
 const size = () => { W = innerWidth; H = canvas.clientHeight || innerHeight; canvas.width = W * dpr; canvas.height = H * dpr; gl.viewport(0, 0, canvas.width, canvas.height); };
@@ -112,17 +112,15 @@ function where() {
 }
 function draw(now) {
   const gap = (now - last) / 1000 || .016, dt = min(.05, gap); last = now; const still = calm.matches; if (!still) alive += dt;
-  boom = max(0, boom + push * dt); push -= dt * 9; if (push < -1.7) push = -1.7; if (boom === 0) push = 0;
   ptr.sx += (ptr.x - ptr.sx) * min(1, dt * 5); ptr.sy += (ptr.y - ptr.sy) * min(1, dt * 5);
   let { a, b, t: t0 } = where();
-  if (swap.t < 1) { swap.t = still ? 1 : min(1, swap.t + dt / 1.1); if (swap.t < 1 && a.el === swap.el && t0 < .001) { b = a; a = { ...a, n: swap.from, dy: 0 }; t0 = swap.t; } }
-  const front = a.n === 'badge' && t0 < .001 || b.n === 'badge' && a.el === b.el; if (front !== (canvas.style.zIndex === '2')) canvas.style.zIndex = front ? '2' : '';
+  if (swap.t < 1) { swap.t = still ? 1 : min(1, swap.t + dt / .6); if (swap.t < 1 && a.el === swap.el && t0 < .001) { b = a; a = { ...a, n: swap.from, dy: 0 }; t0 = swap.t; } }
   if (!cut(a.n).buf) { a = b; t0 = 1; } if (!cut(b.n).buf) { b = a; t0 = 0; } if (!cut(a.n).buf) { gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); return; } const t = still ? Math.round(t0) : t0, A = SHAPES[a.n], B = SHAPES[b.n], key = a.n + b.n; if (key !== pair) { bind(a.n, 2); bind(b.n, 6); pair = key; }
   const pose = s => [s.yaw + (s.spin ? alive * s.spin % (PI * 2) : sin(alive * .55) * s.sway), s.pitch, s.roll], P = pose(A), Q = pose(B), goal = [mix(a.s * A.size, b.s * B.size, t), mix(a.x, b.x, t), mix(a.y + a.dy, b.y + b.dy, t)];
   if (lead && held) goal.forEach((v, i) => { goal[i] = held[i] + (v - held[i]) * min(1, dt * 7); }); held = goal; const [px, cx, cy] = goal;
   gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); const rot = [mix(P[0], Q[0], t) + ptr.sx * .42, mix(P[1], Q[1], t) + ptr.sy * .26, mix(P[2], Q[2], t)], place = [cx / W * 2 - 1, 1 - cy / H * 2, px / W * 2, px / H * 2];
-   gl.uniform1f(U.uFine, fine); gl.uniform1f(U.uDust, front || a.y > H * .95 ? N * .05 | 0 : 0); /* loose dust would look like dirt on the white phone, and has no business in the first screen */ gl.uniform2f(U.uView, W, H); gl.uniform4fv(U.uQuiet, quiet());
-  gl.uniform1f(U.uT, t); gl.uniform1f(U.uTime, alive); gl.uniform1f(U.uBoom, boom); gl.uniform1f(U.uShard, count < N ? .0275 : .0215); gl.uniform1f(U.uAlpha, mix(a.a, b.a, t) * (1 - .55 * sin(PI * t)));
+   gl.uniform1f(U.uFine, fine); gl.uniform1f(U.uDust, a.y > H * .95 ? N * .05 | 0 : 0); /* loose dust has no business in the first screen */ gl.uniform2f(U.uView, W, H); gl.uniform4fv(U.uQuiet, quiet());
+  gl.uniform1f(U.uT, t); gl.uniform1f(U.uTime, alive); gl.uniform1f(U.uShard, count < N ? .0275 : .0215); gl.uniform1f(U.uAlpha, mix(a.a, b.a, t) * (1 - .55 * sin(PI * t)));
   gl.uniform3f(U.uRot, ...rot); gl.uniform3f(U.uLight, -.35 + ptr.sx * 1.1, .55 - ptr.sy * .9, .75);
   gl.uniform4f(U.uPlace, ...place); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, count);
   /* a phone that cannot keep up gets fewer pixels, then fewer shards with a plain finish, not a stutter */
@@ -132,12 +130,12 @@ function draw(now) {
   /* still slow frames, even at the lowest quality: give the phone back to the visitor */
   heavy = gap > .045 ? heavy + min(gap, .3) : max(0, heavy - gap); if (heavy > 1.5 && dpr <= 1 && count < N && !window.KEEP3D) lost();
 }
-let frame = 0; const loop = now => { draw(now); frame = gone || calm.matches && !boom ? 0 : requestAnimationFrame(loop); }, wake = () => { if (!frame && !gone && !document.hidden) { last = performance.now(); frame = requestAnimationFrame(loop); } };
+let frame = 0; const loop = now => { draw(now); frame = gone || calm.matches ? 0 : requestAnimationFrame(loop); }, wake = () => { if (!frame && !gone && !document.hidden) { last = performance.now(); frame = requestAnimationFrame(loop); } };
 document.addEventListener('visibilitychange', () => { if (document.hidden) { cancelAnimationFrame(frame); frame = 0; } else wake(); });
 addEventListener('scroll', wake, { passive: true }); for (const e of ['wheel', 'touchstart']) addEventListener(e, () => { lead = 0; }, { passive: true }); addEventListener('resize', () => { size(); wake(); });
 addEventListener('pointermove', e => { ptr.x = e.clientX / W * 2 - 1; ptr.y = e.clientY / H * 2 - 1; }, { passive: true });
 canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); cancelAnimationFrame(frame); frame = -1; lost(); });
-const API = { now() { const { a, b, t } = where(); return t < .5 ? a.n : b.n; }, burst(p = 3.1) { if (!calm.matches) { push = p; wake(); } },
+const API = { now() { const { a, b, t } = where(); return t < .5 ? a.n : b.n; },
   /* turn the shape standing at an element into another one */
   swap(el, name) { if (el.dataset.shape === name) return; swap.el = el; swap.from = el.dataset.shape; swap.t = 0; el.dataset.shape = name; wake(); }, lead() { if (!calm.matches) lead = performance.now() + 5000; }, level() { return { dpr, count, fine }; } };
 /* the shape on screen first, then the rest in page order */

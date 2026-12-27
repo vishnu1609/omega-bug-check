@@ -20,6 +20,7 @@ window.WORDS = {
  "Tap the bug to smash it.": "कीड़े को तोड़ने के लिए दबाएँ।",
  "Smashed. Bugs come back, so keep testing.": "टूट गया। गड़बड़ियाँ लौट आती हैं, इसलिए जाँचते रहें।",
  "Smashed {n} times.": "{n} बार तोड़ा।",
+ "This shop works now": "यह दुकान अब ठीक चल रही है",
  "This shop is broken": "यह दुकान खराब है",
  "Five bugs, each one costing it buyers. Tap a glowing part to fix it.": "पाँच गड़बड़ियाँ, और हर एक से ग्राहक छूट रहे हैं। चमकते हिस्से को दबाकर ठीक करें।",
  "bugs left to fix.": "गड़बड़ियाँ बाकी हैं।",

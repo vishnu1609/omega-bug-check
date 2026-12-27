@@ -15,13 +15,10 @@ if (spare) { $('#spots').hidden = false; $('#spots').textContent = t('{n} of 3 f
 if (spare === 0) { $('#deal').textContent = t('One price for a shop'); $('#cost').textContent = t('₹4,000 a shop.'); $('#swap').hidden = true; $('#priced').dataset.shape = 'report'; $$('.go').forEach(a => { a.textContent = t('Get my shop checked'); }); $('#why').remove(); $('.go-tab span').textContent = t('Get checked'); }
 if (photo) { const img = new Image(); img.alt = 'Vishnu'; img.onload = () => { $('#photo').replaceChildren(img); root.classList.add('has-photo'); $('.face').dataset.shape = 'ring'; }; img.src = photo; }
 
-/* section headings rise letter by letter; the first headline is simply there, complete, from the first paint. a screen reader still gets the whole sentence */
-$$('h2').forEach(h => {
-  const text = h.textContent.replace(/\s+/g, ' ').trim(); let i = 0;
-  const cut = (host, words) => host.replaceChildren(...words.split(' ').flatMap((w, n) => { const s = document.createElement('span'); s.className = 'word'; s.append(...(window.LANG ? [w] : [...w]).map(ch => { const c = document.createElement('span'); c.className = 'c'; c.style.setProperty('--i', i++); c.textContent = ch; return c; })); return n ? [' ', s] : [s]; }));
-  const wrap = document.createElement('span'); wrap.setAttribute('aria-hidden', 'true');
-  cut(wrap, text); const said = document.createElement('span'); said.className = 'said'; said.textContent = text; h.replaceChildren(said, wrap);
-});
+/* section headings settle letter by letter; the first headline is simply there, complete, from the first paint. A screen reader gets the whole sentence. */
+const dress = (h, text) => { let i = 0; const said = document.createElement('span'), wrap = document.createElement('span'); said.className = 'said'; said.textContent = text; wrap.setAttribute('aria-hidden', 'true');
+  wrap.append(...text.split(' ').flatMap((w, n) => { const s = document.createElement('span'); s.className = 'word'; s.append(...(window.LANG ? [w] : [...w]).map(ch => { const c = document.createElement('span'); c.className = 'c'; c.style.setProperty('--i', i++); c.textContent = ch; return c; })); return n ? [' ', s] : [s]; })); h.replaceChildren(said, wrap); };
+$$('h2').forEach(h => dress(h, h.textContent.replace(/\s+/g, ' ').trim()));
 $$('section').forEach(s => s.querySelectorAll('.up').forEach((el, k) => el.style.setProperty('--k', k % 5)));
 const seenOnce = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); seenOnce.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
 $$('h2, .up').forEach(el => seenOnce.observe(el));
@@ -30,17 +27,18 @@ $$('h2, .up').forEach(el => seenOnce.observe(el));
 $$('.device').forEach(d => { for (let n = 9; n > 0; n--) { const e = document.createElement('i'); e.className = 'edge'; e.style.transform = `translateZ(${-n * 2.4}px)`; d.prepend(e); } });
 /* these values go only on the parts that use them: set on the whole page, they made the browser restyle everything at each scroll step */
 const leaning = $$('.tilt, .page'), bar = $('.track i'); addEventListener('pointermove', e => { if (quiet.matches) return; const x = (e.clientX / innerWidth * 2 - 1).toFixed(3), y = (e.clientY / innerHeight * 2 - 1).toFixed(3); for (const el of leaning) { el.style.setProperty('--px', x); el.style.setProperty('--py', y); } }, { passive: true });
-const tabs = $$('.rail a:not(.logo)'), spots = tabs.map(a => $(a.hash));
-const read = () => { const max = root.scrollHeight - innerHeight; bar.style.setProperty('--read', max > 0 ? Math.min(1, scrollY / max) : 0); const at = spots.findLastIndex(s => s.getBoundingClientRect().top < innerHeight * .5); if (at === read.at) return; read.at = at; tabs.forEach((t, i) => { t.classList.toggle('on', i === at); if (i === at) t.setAttribute('aria-current', 'true'); else t.removeAttribute('aria-current'); }); };
+/* the menu marks only the part on screen. The cart film belongs to the report; parts without a tab mark nothing. Free check is a button, so it never looks marked. */
+const tabs = $$('.rail a:not(.logo)'), parts = $$('main > section'), home = { cart: 'report' };
+const read = () => { const max = root.scrollHeight - innerHeight; bar.style.setProperty('--read', max > 0 ? Math.min(1, scrollY / max) : 0); const part = parts.findLast(s => s.getBoundingClientRect().top < innerHeight * .5)?.id, at = home[part] ?? part; if (at === read.at) return; read.at = at; tabs.forEach(a => { const on = a.hash === `#${at}`; a.classList.toggle('on', on && !a.classList.contains('main')); if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); }); };
 addEventListener('scroll', read, { passive: true }); read();
 
-/* the 3D is the heaviest part and only decorates the sections below, so it loads last. Without a graphics chip, or for people saving data, it stays off. */
+/* the 3D is the heaviest part and only decorates the sections below, so it loads last. Without a graphics chip, or for people saving data or asking for less motion, it stays off. */
 const flat = () => { root.classList.remove('soon'); root.classList.add('flat'); };
 root.classList.add('soon'); addEventListener('shards-lost', flat); addEventListener('shards-ready', () => root.classList.remove('soon'));
 const load3D = () => { const s = document.createElement('script'); s.src = 'shards.js'; s.onerror = flat; document.body.append(s); };
 /* first ask, in the background, whether there is a graphics chip: on a computer without one, even asking can freeze the page for seconds */
 const add3D = () => { let done = false; const go = chip => { if (done) return; done = true; if (chip === 'no') flat(); else load3D(); }; if (window.KEEP3D || !window.Worker || !window.OffscreenCanvas || location.protocol === 'file:') return go('unsure'); try { const w = new Worker('probe.js'); w.onmessage = e => { go(e.data); w.terminate(); }; w.onerror = () => go('unsure'); setTimeout(() => go('no'), 8000); } catch { go('unsure'); } };
-if (navigator.connection?.saveData) flat(); else { const later = () => (window.requestIdleCallback ?? (f => setTimeout(f, 200)))(add3D, { timeout: 2000 }); if (document.readyState === 'complete') later(); else addEventListener('load', later); }
+if (navigator.connection?.saveData || quiet.matches) flat(); else { const later = () => (window.requestIdleCallback ?? (f => setTimeout(f, 200)))(add3D, { timeout: 2000 }); if (document.readyState === 'complete') later(); else addEventListener('load', later); }
 
 /* the bug: it blinks, watches the pointer, breaks the shop page it stands on, and can be smashed. A second one stands by the score. */
 const bug = $('#bug'), ground = $('.ground'), mate = document.createElement('span'); mate.className = 'mate'; mate.setAttribute('aria-hidden', 'true'); mate.append($('.bug').cloneNode(true)); mate.querySelector('defs').remove(); $('.score').append(mate); const faces = $$('.bug');
@@ -59,38 +57,33 @@ let smashed = 0; bug.addEventListener('click', () => { mend(); smashed++; if (!q
 const FIXES = { cart: 'The cart now keeps what shoppers add.', image: 'The kurta has its picture back.', price: 'The price shows again.', sizes: 'All four sizes now fit on the screen.', link: 'The size guide opens again.' };
 const play = $('.play'), say = $('.say'), all = $('.all'), left = $('#left'), fixed = new Set(), TOTAL = Object.keys(FIXES).length;
 const count = n => { left.textContent = n; left.classList.remove('hit'); void left.offsetWidth; left.classList.add('hit'); };
-/* a small bug is pulled out of the mended part, then shatters. Its own light canvas, above the phone, gone when the last piece has fallen. */
-const pops = []; let sky = null;
-const bits = () => { const o = [], add = (x, y, c, s = 1) => { const a = Math.random() * 6.3, v = 90 + Math.random() * 260; o.push({ x, y, c, s: s * (2 + Math.random() * 2.6), a: Math.random() * 6.3, w: (Math.random() - .5) * 14, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 130 }); }, inside = (cx, cy, rx, ry, n, c) => { for (let i = 0; i < n; i++) { const a = Math.random() * 6.3, r = Math.sqrt(Math.random()); add(cx + Math.cos(a) * r * rx, cy + Math.sin(a) * r * ry, c()); } }; inside(0, 6, 15, 20, 74, () => Math.random() < .24 ? '#5cb8eb' : Math.random() < .3 ? '#8d929e' : '#f2f4ff'); inside(0, -17, 9, 6, 20, () => '#aeb3bf'); for (const k of [-1, 1]) { add(k * 6, -23, '#f24d94', 1.2); for (const [y, d] of [[-10, -13], [3, 1], [15, 15]]) for (let i = 1; i <= 5; i++) add(k * (13 + i * 3.4), y + d * i / 5 - Math.sin(i * .63) * 5, '#c9cdd8', .7); } return o; };
-function pop(el, wait = 0) { const r = el.getBoundingClientRect(); if (quiet.matches || r.bottom < 0 || r.top > innerHeight) return; if (!sky) { sky = document.createElement('canvas'); sky.className = 'sky'; sky.setAttribute('aria-hidden', 'true'); const k = Math.min(devicePixelRatio || 1, 2); sky.width = innerWidth * k; sky.height = innerHeight * k; const pen = sky.getContext('2d'); if (!pen) { sky = null; return; } pen.scale(k, k); document.body.append(sky); let last = performance.now(); const go = now => { const dt = Math.min(.05, (now - last) / 1000); last = now; drawPops(dt); if (pops.length) requestAnimationFrame(go); else { sky.remove(); sky = null; } }; requestAnimationFrame(go); } pops.push({ x: r.left + Math.min(r.width, 300) / 2, y: r.top + r.height / 2, t: -wait, bits: bits(), size: innerWidth < 700 ? 1.15 : 1.5 }); }
-function drawPops(dt) {
-  const x = sky.getContext('2d'); x.clearRect(0, 0, innerWidth, innerHeight);
-  for (let i = pops.length; i--;) { const p = pops[i]; p.t += dt; if (p.t < 0) continue; if (p.t > 1.5) { pops.splice(i, 1); continue; }
-    const k = Math.min(1, p.t / .42), out = 1 - (1 - k) ** 3, late = Math.max(0, p.t - .62), wild = late ? 0 : Math.sin(p.t * 42) * .16, size = p.size * (.3 + .7 * out), up = p.y - out * 62; x.globalAlpha = Math.max(0, 1 - late / .85);
-    for (const b of p.bits) { const c = Math.cos(wild), s = Math.sin(wild), X = p.x + (b.x * c - b.y * s) * size + b.vx * late, Y = up + (b.x * s + b.y * c) * size + b.vy * late + 420 * late * late, a = b.a + b.w * late, q = b.s * size * .8, u = Math.cos(a) * q, v = Math.sin(a) * q, thin = late ? Math.abs(Math.cos(a * 1.7)) : 1; x.fillStyle = b.c; x.beginPath(); x.moveTo(X + u, Y + v * thin); x.lineTo(X - v, Y + u * thin); x.lineTo(X - u * .8, Y - v * thin); x.lineTo(X + v * .9, Y - u * thin); x.fill(); } } }
-function fix(name, wait = 0) {
-  if (fixed.has(name)) return; fixed.add(name); $$(`[data-bug="${name}"]`).forEach(el => el.classList.add('done')); if (name === 'cart') $('.count span').textContent = '1';
-  const n = TOTAL - fixed.size; count(n); play.classList.toggle('won', !n); all.textContent = t(n ? 'Fix them all' : 'Break it again'); say.textContent = t(n ? FIXES[name] : 'bugs left. Now let me look at yours.'); pop($(name === 'cart' ? '.add' : `[data-bug="${name}"]`), wait);
-  mate.classList.toggle('beaten', !n); if (n) { act(mate, 'hop', 560); act(mate.firstChild, 'wince', 520); }
-  if (!n) window.SHARDS?.swap($('.orbit'), 'badge'); else if (!wait) window.SHARDS?.burst(.8);
+/* the big heading tells the truth too: broken, then working */
+const title = $('.play h2'), BROKEN = title.querySelector('.said').textContent, retitle = text => { if (title.querySelector('.said').textContent === text) return; dress(title, text); act(title, 'fresh', 400); };
+/* the shards make a tick beside the phone. On a small screen there is no room beside it, and a tick over the shop would hide what was mended. */
+const shape = name => window.SHARDS?.swap($('.orbit'), innerWidth > 900 ? name : 'ring');
+const says = () => say.classList.toggle('ok', fixed.size > 0);
+function fix(name) {
+  if (fixed.has(name)) return; fixed.add(name); $$(`[data-bug="${name}"]`).forEach(el => { el.classList.remove('broke'); el.classList.add('done'); }); if (name === 'cart') $('.count span').textContent = '1';
+  const n = TOTAL - fixed.size; count(n); play.classList.toggle('won', !n); all.textContent = t(n ? 'Fix them all' : 'Break it again'); say.textContent = t(n ? FIXES[name] : 'bugs left. Now let me look at yours.'); says();
+  mate.classList.toggle('beaten', !n); if (n) { act(mate, 'hop', 560); act(mate.firstChild, 'wince', 520); } else { retitle(t('This shop works now')); shape('badge'); }
 }
-function reset() { fixed.clear(); $$('.done').forEach(el => el.classList.remove('done')); $('.count span').textContent = '0'; play.classList.remove('won'); mate.classList.remove('beaten'); all.textContent = t('Fix them all'); say.textContent = t('bugs left to fix.'); count(TOTAL); window.SHARDS?.swap($('.orbit'), 'ring'); }
+/* each part breaks in turn, so the eye can follow it */
+function reset() { fixed.clear(); $$('.done').forEach((el, i) => { el.style.setProperty('--n', i); el.classList.remove('done'); act(el, 'broke', 900); }); $('.count span').textContent = '0'; play.classList.remove('won'); mate.classList.remove('beaten'); act(mate, 'hop', 560); all.textContent = t('Fix them all'); say.textContent = t('bugs left to fix.'); says(); count(TOTAL); retitle(BROKEN); shape('ring'); }
 $$('[data-bug]').forEach(el => el.addEventListener('click', () => fix(el.dataset.bug)));
 /* the buttons change places when the last bug is fixed, so the second half of a double tap must do nothing */
 let settled = -1e9; const early = e => { if (performance.now() - settled > 600) return false; e.preventDefault(); e.stopPropagation(); return true; };
-all.addEventListener('click', e => { if (early(e)) return; settled = performance.now(); if (fixed.size === TOTAL) reset(); else [...Object.keys(FIXES)].filter(n => !fixed.has(n)).forEach((n, i) => fix(n, i * .13)); });
+all.addEventListener('click', e => { if (early(e)) return; settled = performance.now(); if (fixed.size === TOTAL) reset(); else [...Object.keys(FIXES)].filter(n => !fixed.has(n)).forEach(fix); });
 $('.next').addEventListener('click', e => { if (!early(e)) window.SHARDS?.lead(); });
 
-/* the sample report: its pages turn as you scroll past, and names, taps and swipes turn them too */
-const wheel = $('#wheel'), cards = $$('#wheel figure'), names = $$('.names button'), fact = $('#fact'); let now = 0, start = null, picked = false;
-function turn(i, byScroll = false) { now = (i + cards.length) % cards.length; picked = !byScroll; fact.setAttribute('aria-live', byScroll ? 'off' : 'polite'); cards.forEach((c, k) => { const d = k - now; c.style.setProperty('--d', Math.max(0, d)); c.classList.toggle('gone', d < 0); c.classList.toggle('now', !d); }); names.forEach((b, k) => b.setAttribute('aria-pressed', String(k === now))); fact.textContent = names[now].dataset.fact; }
-names.forEach((b, i) => b.addEventListener('click', () => turn(i))); cards.forEach(c => c.addEventListener('click', () => turn(now + 1))); turn(0, true);
-const leaf = () => { const b = wheel.getBoundingClientRect(), k = (innerHeight * .80 - (b.top + b.height / 2)) / (innerHeight * .52); if (b.bottom < 0 || b.top > innerHeight) { picked = false; return; } const to = Math.max(0, Math.min(cards.length - 1, Math.floor(k * cards.length))); if (!picked && to !== now) turn(to, true); }; if (!quiet.matches) addEventListener('scroll', leaf, { passive: true });
+/* the sample report: names, taps and swipes change the page; scrolling never does. The old page is gone before the new one shows, so words never lie on words. */
+const wheel = $('#wheel'), cards = $$('#wheel figure'), names = $$('.names button'), fact = $('#fact'); let now = 0, start = null;
+function turn(i) { const to = (i + cards.length) % cards.length; wheel.style.setProperty('--way', to < now ? -1 : 1); now = to; cards.forEach((c, k) => { c.classList.toggle('now', k === now); c.setAttribute('aria-hidden', String(k !== now)); }); names.forEach((b, k) => b.setAttribute('aria-pressed', String(k === now))); fact.textContent = names[now].dataset.fact; }
+names.forEach((b, i) => b.addEventListener('click', () => turn(i))); cards.forEach(c => c.addEventListener('click', () => turn(now + 1))); turn(0);
 wheel.addEventListener('pointerdown', e => { start = e.clientX; }); wheel.addEventListener('pointerup', e => { if (start !== null && Math.abs(e.clientX - start) > 40) { const to = now + (e.clientX < start ? 1 : -1); setTimeout(() => turn(to)); } start = null; });
 
 /* the cart film plays only while it is on screen, and never by itself for people who asked for less motion */
 const film = $('.film video'), toggle = $('.toggle'); let wanted = !quiet.matches, visible = false;
-const label = () => { toggle.textContent = t(wanted ? 'Pause the film' : 'Play the film'); }, run = () => { if (wanted && visible) film.play().catch(() => {}); else film.pause(); }; toggle.hidden = false; label();
+const label = () => { toggle.lastChild.textContent = t(wanted ? 'Pause the film' : 'Play the film'); toggle.classList.toggle('paused', !wanted); }, run = () => { if (wanted && visible) film.play().catch(() => {}); else film.pause(); }; toggle.hidden = false; label();
 new IntersectionObserver(([e]) => { visible = e.isIntersecting; run(); }).observe(film); toggle.addEventListener('click', () => { wanted = !wanted; label(); run(); });
 
 /* ── the enquiry: WhatsApp first, email second, copy when no app opens. The page itself stores and sends nothing. ── */
