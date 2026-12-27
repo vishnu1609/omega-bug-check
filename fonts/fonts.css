@@ -5,7 +5,7 @@
 @font-face { font-family:"Barlow Condensed"; src:url(barlow-rupee-700.woff2) format("woff2"); font-weight:700; font-display:swap; unicode-range:U+20B9; }
 @font-face { font-family:"Barlow Condensed"; src:url(barlow-rupee-900.woff2) format("woff2"); font-weight:900; font-display:swap; unicode-range:U+20B9; }
 @font-face { font-family:"Space Grotesk"; src:url(grotesk-rupee-400.woff2) format("woff2"); font-weight:400 500; font-display:swap; unicode-range:U+20B9; }
-/* stand-ins shown while the fonts are on their way: Arial or Roboto, scaled to the same width, so no line breaks differently when the real ones arrive */
-@font-face { font-family:"Grotesk Stand-in"; src:local("Arial"),local("ArialMT"),local("Roboto"),local("Liberation Sans"); size-adjust:109.7%; ascent-override:89.7%; descent-override:26.6%; line-gap-override:0%; }
+/* stand-ins shown while the fonts are on their way: Arial or Roboto, scaled to the same width or a hair less, so no text needs an extra line and nothing moves when the real ones arrive */
+@font-face { font-family:"Grotesk Stand-in"; src:local("Arial"),local("ArialMT"),local("Roboto"),local("Liberation Sans"); size-adjust:106%; ascent-override:92.8%; descent-override:27.5%; line-gap-override:0%; }
 @font-face { font-family:"Barlow Stand-in"; font-weight:900; src:local("Arial Bold"),local("Arial-BoldMT"),local("Roboto Bold"),local("Roboto-Bold"),local("Liberation Sans Bold"); size-adjust:68.5%; ascent-override:146%; descent-override:29.2%; line-gap-override:0%; }
 @font-face { font-family:"Barlow Stand-in"; font-weight:700; src:local("Arial Bold"),local("Arial-BoldMT"),local("Roboto Bold"),local("Roboto-Bold"),local("Liberation Sans Bold"); size-adjust:75.6%; ascent-override:132.3%; descent-override:26.5%; line-gap-override:0%; }
