@@ -13,7 +13,7 @@ if (window.LANG && window.WORDS) {
 const { freeUsed, photo } = window.SETTINGS ?? {}, spare = Number.isInteger(freeUsed) && freeUsed >= 0 && freeUsed <= 3 ? 3 - freeUsed : null;
 if (spare) { $('#spots').hidden = false; $('#spots').textContent = t('{n} of 3 free checks left.', spare); }
 if (spare === 0) { $('#deal').textContent = t('One price for a shop'); $('#cost').textContent = t('₹4,000 a shop.'); $('#swap').hidden = true; $('#priced').dataset.shape = 'report'; $$('.go').forEach(a => { a.textContent = t('Get my shop checked'); }); $('#why').remove(); $('.go-tab span').textContent = t('Get checked'); }
-if (photo) { const img = new Image(); img.alt = 'Vishnu'; img.onload = () => { $('#photo').replaceChildren(img); root.classList.add('has-photo'); $('.face').dataset.shape = 'ring'; }; img.src = photo; }
+if (photo) { const img = new Image(); img.alt = 'Vishnu'; img.onload = () => { $('#photo').replaceChildren(img); root.classList.add('has-photo'); }; img.src = photo; }
 
 /* section headings settle letter by letter; the first headline is simply there, complete, from the first paint. A screen reader gets the whole sentence. */
 const dress = (h, text) => { let i = 0; const said = document.createElement('span'), wrap = document.createElement('span'); said.className = 'said'; said.textContent = text; wrap.setAttribute('aria-hidden', 'true');
@@ -23,8 +23,7 @@ $$('section').forEach(s => s.querySelectorAll('.up').forEach((el, k) => el.style
 const seenOnce = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); seenOnce.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
 $$('h2, .up').forEach(el => seenOnce.observe(el));
 
-/* solid edges for the phones, pointer tilt, reading progress and the current tab */
-$$('.device').forEach(d => { for (let n = 9; n > 0; n--) { const e = document.createElement('i'); e.className = 'edge'; e.style.transform = `translateZ(${-n * 2.4}px)`; d.prepend(e); } });
+/* pointer tilt, reading progress and the current tab */
 /* these values go only on the parts that use them: set on the whole page, they made the browser restyle everything at each scroll step */
 const leaning = $$('.tilt, .page'), bar = $('.track i'); addEventListener('pointermove', e => { if (quiet.matches) return; const x = (e.clientX / innerWidth * 2 - 1).toFixed(3), y = (e.clientY / innerHeight * 2 - 1).toFixed(3); for (const el of leaning) { el.style.setProperty('--px', x); el.style.setProperty('--py', y); } }, { passive: true });
 /* the menu marks only the part on screen. The cart film belongs to the report; parts without a tab mark nothing. Free check is a button, so it never looks marked. */
@@ -75,11 +74,11 @@ let settled = -1e9; const early = e => { if (performance.now() - settled > 600) 
 all.addEventListener('click', e => { if (early(e)) return; settled = performance.now(); if (fixed.size === TOTAL) reset(); else [...Object.keys(FIXES)].filter(n => !fixed.has(n)).forEach(fix); });
 $('.next').addEventListener('click', e => { if (!early(e)) window.SHARDS?.lead(); });
 
-/* the sample report: names, taps and swipes change the page; scrolling never does. The old page is gone before the new one shows, so words never lie on words. */
-const wheel = $('#wheel'), cards = $$('#wheel figure'), names = $$('.names button'), fact = $('#fact'); let now = 0, start = null;
+/* the sample report: only the names change the page. A tap on the picture enlarges it. The old page is gone before the new one shows, so words never lie on words. */
+const wheel = $('#wheel'), cards = $$('#wheel figure'), names = $$('.names button'), fact = $('#fact'); let now = 0; const grow = $('.grow'), big = $('#big');
 function turn(i) { const to = (i + cards.length) % cards.length; wheel.style.setProperty('--way', to < now ? -1 : 1); now = to; cards.forEach((c, k) => { c.classList.toggle('now', k === now); c.setAttribute('aria-hidden', String(k !== now)); }); names.forEach((b, k) => b.setAttribute('aria-pressed', String(k === now))); fact.textContent = names[now].dataset.fact; }
-names.forEach((b, i) => b.addEventListener('click', () => turn(i))); cards.forEach(c => c.addEventListener('click', () => turn(now + 1))); turn(0);
-wheel.addEventListener('pointerdown', e => { start = e.clientX; }); wheel.addEventListener('pointerup', e => { if (start !== null && Math.abs(e.clientX - start) > 40) { const to = now + (e.clientX < start ? 1 : -1); setTimeout(() => turn(to)); } start = null; });
+names.forEach((b, i) => b.addEventListener('click', () => turn(i))); turn(0);
+if (big.showModal) { grow.hidden = false; wheel.classList.add('can'); wheel.addEventListener('click', () => { const from = cards[now].querySelector('img'), to = big.querySelector('img'); to.src = from.currentSrc || from.src; to.alt = from.alt; big.showModal(); }); big.addEventListener('click', () => big.close()); }
 
 /* the cart film plays only while it is on screen, and never by itself for people who asked for less motion */
 const film = $('.film video'), toggle = $('.toggle'); let wanted = !quiet.matches, visible = false;

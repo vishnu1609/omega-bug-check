@@ -78,10 +78,11 @@
     <p class="up"><a class="btn" href="sample/">Read the full sample report</a></p>
   </div>
   <div class="wheel" id="wheel">
-    <figure><img src="img/leaked-text.webp" width="780" height="1120" alt="Shop page with a red box around a product priced ₹NaN" loading="lazy"></figure>
-    <figure><img src="img/broken-image.webp" width="780" height="1120" alt="Shop page with a red box around a missing product picture" loading="lazy"></figure>
-    <figure><img src="img/sideways-scroll.webp" width="780" height="1120" alt="Product page with a size table running off the phone screen" loading="lazy"></figure>
-    <figure><img src="img/broken-link.webp" width="780" height="1120" alt="Shop menu with a red box around the size guide link" loading="lazy"></figure>
+    <button class="grow" type="button" aria-label="Enlarge the picture" hidden><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg><span>Enlarge</span></button>
+    <figure><img src="img/leaked-text.webp" width="390" height="590" alt="Shop page with a red box around a product priced ₹NaN" loading="lazy"></figure>
+    <figure><img src="img/broken-image.webp" width="390" height="590" alt="Shop page with a red box around a missing product picture" loading="lazy"></figure>
+    <figure><img src="img/sideways-scroll.webp" width="390" height="590" alt="Product page with a size table running off the phone screen" loading="lazy"></figure>
+    <figure><img src="img/broken-link.webp" width="390" height="590" alt="Shop menu with a red box around the size guide link" loading="lazy"></figure>
   </div>
   <p class="note">From Neelam Threads, a practice shop I built with bugs in it. It is not a customer.</p>
 </section>
@@ -94,11 +95,11 @@
     <p class="up">I never open checkout, place an order or enter payment details.</p>
   </div>
   <i class="stage" data-shape="cart"></i>
-  <div class="film"><div class="tilt"><div class="device"><video poster="img/cart-fails.webp" width="390" height="844" muted loop playsinline preload="metadata" aria-label="Recording: Add to cart is pressed on a kurta, then the cart page says it is empty"><source src="img/cart.mp4" type="video/mp4"><source src="img/cart.webm" type="video/webm"></video></div></div><button class="toggle" type="button" hidden><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path class="i-pause" d="M7 5h4v14H7zM13 5h4v14h-4z"/><path class="i-play" d="M8 4.5v15L20 12z"/></svg><span>Pause the film</span></button></div>
+  <div class="film"><div class="tilt"><div class="device"><video poster="img/cart-fails.webp" width="390" height="780" muted loop playsinline preload="metadata" aria-label="Recording: Add to cart is pressed on a kurta, then the cart page says it is empty"><source src="img/cart.mp4" type="video/mp4"><source src="img/cart.webm" type="video/webm"></video></div></div><button class="toggle" type="button" hidden><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path class="i-pause" d="M7 5h4v14H7zM13 5h4v14h-4z"/><path class="i-play" d="M8 4.5v15L20 12z"/></svg><span>Pause the film</span></button></div>
 </section>
 
 <section class="who" id="who">
-  <div class="face stage" data-shape="me"><div class="tilt"><div class="device"><div class="photo" id="photo"><span aria-hidden="true">V</span></div></div></div></div>
+  <div class="face stage" data-shape="ring"><div class="tilt"><div class="device"><div class="photo" id="photo"><img src="img/v.svg" width="410" height="384" alt=""></div></div></div></div>
   <div class="copy">
     <h2>Who tests your shop</h2>
     <h3 class="up">Vishnu</h3>
@@ -162,6 +163,7 @@
   <i class="stage" data-shape="tick"></i>
 </section>
 </main>
+<dialog id="big" aria-label="The picture, enlarged"><button class="shut" type="button"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg><span>Close</span></button><img alt=""></dialog>
 <footer><p>Omega Bug Check</p><p>I test shops I have permission to test, and nothing else.</p><p class="help"><a href="add-to-cart-not-working.html">Cart not working</a> <a href="prices-or-pictures-missing.html">Missing prices</a> <a href="shop-looks-broken-on-phones.html">Broken on phones</a> <a href="terms.html">Privacy and terms</a></p></footer>
 <script src="settings.js"></script><script src="lang.js"></script><script src="page.js"></script><script src="count.js"></script>
 </body>

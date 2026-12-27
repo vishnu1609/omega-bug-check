@@ -39,14 +39,14 @@ const ring = () => [[1, () => { const a = random() * PI * 2, r = 1.16 + (random(
 const floor = () => [[1, () => { const x = random() * 6 - 3, z = random() * 3.4 - 2.2; return { p: [x, -.98 + sin(x * 2.1 + z) * .10 + cos(z * 2.7) * .08, z], n: unit([.2 * sin(x * 9), 1, .5]), c: random() < .10 ? ICE : random() < .03 ? ROSE : DIM, s: .55 }; }]];
 
 /* yaw, pitch, roll at rest; sway is how far it swings; size 1 fills the stage */
-const SHAPES = { ring: { make: ring, yaw: 0, pitch: .34, roll: .12, sway: 0, spin: .35, size: .52 }, floor: { make: floor, yaw: 0, pitch: .12, roll: 0, sway: .05, size: .42 }, cart: { make: cart, yaw: -.55, pitch: .26, roll: 0, sway: .40, size: .46 }, report: { make: report, yaw: -.42, pitch: .10, roll: .05, sway: .26, size: .46 }, price: { make: () => words('₹0'), yaw: -.32, pitch: .08, roll: 0, sway: .30, size: .41 }, me: { make: () => words('V', () => { const r = random(); return r < .62 ? ICE : r < .92 ? WHITE : ROSE; }, WHITE), yaw: -.34, pitch: .08, roll: 0, sway: .34, size: .52 }, tick: { make: tick, yaw: -.4, pitch: .1, roll: 0, sway: .42, size: .50 } };
+const SHAPES = { ring: { make: ring, yaw: 0, pitch: .34, roll: .12, sway: 0, spin: .35, size: .52 }, floor: { make: floor, yaw: 0, pitch: .12, roll: 0, sway: .05, size: .42 }, cart: { make: cart, yaw: -.55, pitch: .26, roll: 0, sway: .40, size: .46 }, report: { make: report, yaw: -.42, pitch: .10, roll: .05, sway: .26, size: .46 }, price: { make: () => words('₹0'), yaw: -.32, pitch: .08, roll: 0, sway: .30, size: .41 }, tick: { make: tick, yaw: -.4, pitch: .1, roll: 0, sway: .42, size: .50 } };
 /* the tick beside the mended phone: same shards, smaller, clear of the shop's words */
 SHAPES.badge = { ...SHAPES.tick, of: 'tick', size: .165, dx: .41, dy: .20 }; const cut = n => SHAPES[n] && SHAPES[SHAPES[n].of ?? n];
 const seeds = new Float32Array(N * 4); for (let i = 0; i < N * 4; i++) seeds[i] = random();
 /* shapes are built a few milliseconds at a time, so a slow phone can still scroll and type meanwhile */
 const rest = () => new Promise(r => setTimeout(r));
 async function build(name) {
-  const s = cut(name); if (s.buf) return; if (name === 'price' || name === 'me') await document.fonts.load('900 480px "Barlow Condensed"', '₹0V').catch(() => {}); let began = performance.now(); const parts = s.make(), sum = parts.reduce((a, p) => a + p[0], 0), data = new Float32Array(N * F), dust = N * .05 | 0;
+  const s = cut(name); if (s.buf) return; if (name === 'price') await document.fonts.load('900 480px "Barlow Condensed"', '₹0').catch(() => {}); let began = performance.now(); const parts = s.make(), sum = parts.reduce((a, p) => a + p[0], 0), data = new Float32Array(N * F), dust = N * .05 | 0;
   for (let i = 0; i < N; i++) {
     if (!(i & 31) && performance.now() - began > 5) { await rest(); began = performance.now(); }
     let q = null; if (i < dust) q = { p: [random() * 4.4 - 2.2, random() * 3.2 - 1.6, random() * 2 - 1.2], n: unit([random() - .5, random() - .5, random()]), c: i % 9 ? DIM : ROSE, s: .42 };
