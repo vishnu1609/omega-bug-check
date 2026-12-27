@@ -15,17 +15,16 @@ if (spare) { $('#spots').hidden = false; $('#spots').textContent = t('{n} of 3 f
 if (spare === 0) { $('#deal').textContent = t('One price for a shop'); $('#cost').textContent = t('₹4,000 a shop.'); $('#swap').hidden = true; $('#priced').dataset.shape = 'report'; $$('.go').forEach(a => { a.textContent = t('Get my shop checked'); }); $('#why').remove(); $('.go-tab span').textContent = t('Get checked'); }
 if (photo) { const img = new Image(); img.alt = 'Vishnu'; img.onload = () => { $('#photo').replaceChildren(img); root.classList.add('has-photo'); $('.face').dataset.shape = 'ring'; }; img.src = photo; }
 
-/* headings rise letter by letter; a screen reader still gets the whole sentence */
-$$('h1, h2').forEach(h => {
+/* section headings rise letter by letter; the first headline is simply there, complete, from the first paint. a screen reader still gets the whole sentence */
+$$('h2').forEach(h => {
   const text = h.textContent.replace(/\s+/g, ' ').trim(); let i = 0;
   const cut = (host, words) => host.replaceChildren(...words.split(' ').flatMap((w, n) => { const s = document.createElement('span'); s.className = 'word'; s.append(...(window.LANG ? [w] : [...w]).map(ch => { const c = document.createElement('span'); c.className = 'c'; c.style.setProperty('--i', i++); c.textContent = ch; return c; })); return n ? [' ', s] : [s]; }));
-  const lines = [...h.querySelectorAll('.w')], wrap = document.createElement('span'); wrap.setAttribute('aria-hidden', 'true');
-  if (lines.length) lines.forEach(l => cut(l, l.textContent)); else cut(wrap, text);
-  if (lines.length) wrap.append(...lines); const said = document.createElement('span'); said.className = 'said'; said.textContent = text; h.replaceChildren(said, wrap);
+  const wrap = document.createElement('span'); wrap.setAttribute('aria-hidden', 'true');
+  cut(wrap, text); const said = document.createElement('span'); said.className = 'said'; said.textContent = text; h.replaceChildren(said, wrap);
 });
 $$('section').forEach(s => s.querySelectorAll('.up').forEach((el, k) => el.style.setProperty('--k', k % 5)));
 const seenOnce = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); seenOnce.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
-$$('h1, h2, .up').forEach(el => seenOnce.observe(el));
+$$('h2, .up').forEach(el => seenOnce.observe(el));
 
 /* solid edges for the phones, pointer tilt, reading progress and the current tab */
 $$('.device').forEach(d => { for (let n = 9; n > 0; n--) { const e = document.createElement('i'); e.className = 'edge'; e.style.transform = `translateZ(${-n * 2.4}px)`; d.prepend(e); } });
@@ -35,28 +34,26 @@ const tabs = $$('.rail a:not(.logo)'), spots = tabs.map(a => $(a.hash));
 const read = () => { const max = root.scrollHeight - innerHeight; bar.style.setProperty('--read', max > 0 ? Math.min(1, scrollY / max) : 0); const at = spots.findLastIndex(s => s.getBoundingClientRect().top < innerHeight * .5); if (at === read.at) return; read.at = at; tabs.forEach((t, i) => { t.classList.toggle('on', i === at); if (i === at) t.setAttribute('aria-current', 'true'); else t.removeAttribute('aria-current'); }); };
 addEventListener('scroll', read, { passive: true }); read();
 
-/* no 3D: a still beetle stands in, and nothing invites a tap that would do nothing */
-const flat = () => { root.classList.remove('soon'); root.classList.add('flat'); $('.ground').classList.add('b0', 'b1', 'b2'); $('#bug').disabled = true; $('#bug').setAttribute('aria-hidden', 'true'); };
-/* the 3D is the heaviest part, so it loads last, after the page can be read and used; the still beetle holds its place. People saving data keep the still one. */
+/* the 3D is the heaviest part and only decorates the sections below, so it loads last. Without a graphics chip, or for people saving data, it stays off. */
+const flat = () => { root.classList.remove('soon'); root.classList.add('flat'); };
 root.classList.add('soon'); addEventListener('shards-lost', flat); addEventListener('shards-ready', () => root.classList.remove('soon'));
 const load3D = () => { const s = document.createElement('script'); s.src = 'shards.js'; s.onerror = flat; document.body.append(s); };
 /* first ask, in the background, whether there is a graphics chip: on a computer without one, even asking can freeze the page for seconds */
 const add3D = () => { let done = false; const go = chip => { if (done) return; done = true; if (chip === 'no') flat(); else load3D(); }; if (window.KEEP3D || !window.Worker || !window.OffscreenCanvas || location.protocol === 'file:') return go('unsure'); try { const w = new Worker('probe.js'); w.onmessage = e => { go(e.data); w.terminate(); }; w.onerror = () => go('unsure'); setTimeout(() => go('no'), 8000); } catch { go('unsure'); } };
 if (navigator.connection?.saveData) flat(); else { const later = () => (window.requestIdleCallback ?? (f => setTimeout(f, 200)))(add3D, { timeout: 2000 }); if (document.readyState === 'complete') later(); else addEventListener('load', later); }
 
-/* the page the beetle walks over. It lies under the shards, so it is placed by hand to match the beetle's stage. */
-/* how the page and the beetle fit their box; shards.js uses the same answer. Above the headline (phones) the page is always wide, or it would run into the words. */
-window.GROUND = (w, h) => { const wide = innerWidth <= 900 || w > h * 1.25; return { wide, s: wide ? Math.min(h, w * .77) : Math.min(w, h) }; };
-const ground = $('.ground'), lay = () => { const b = $('#bug').getBoundingClientRect(), { wide, s } = window.GROUND(b.width, b.height); ground.style.cssText = `--x:${b.left + b.width / 2 + scrollX}px;--y:${b.top + b.height / 2 + scrollY}px;--u:${s * .46}px`; ground.classList.toggle('wide', wide); ground.hidden = !s; };
-/* the beetle's box can change size when the letters arrive, while the section around it does not */
-const placed = new ResizeObserver(lay); placed.observe($('.hero')); placed.observe($('#bug')); lay(); const ruin = () => ground.classList.add('b0', 'b1', 'b2'); if (quiet.matches) ruin(); addEventListener('shards-lost', ruin); addEventListener('shards-bite', e => ground.classList.add(`b${e.detail}`));
-
-/* the beetle: drag to turn, tap to smash */
-const bug = $('#bug'); let from = null, moved = 0, smashed = 0;
-bug.addEventListener('pointerdown', e => { from = e.clientX; moved = 0; });
-addEventListener('pointermove', e => { if (from === null) return; const d = e.clientX - from; from = e.clientX; moved += Math.abs(d); window.SHARDS?.spin(d * .008); });
-addEventListener('pointerup', () => { from = null; }); addEventListener('pointercancel', () => { from = null; });
-bug.addEventListener('click', () => { if (moved > 8) return; window.SHARDS?.smash(); smashed++; for (const c of ['b0', 'b1', 'b2']) ground.classList.remove(c); $('#hint').textContent = smashed === 1 ? t('Smashed. Bugs come back, so keep testing.') : t('Smashed {n} times.', smashed); });
+/* the bug: it blinks, watches the pointer, breaks the shop page it stands on, and can be smashed. A second one stands by the score. */
+const bug = $('#bug'), ground = $('.ground'), mate = document.createElement('span'); mate.className = 'mate'; mate.setAttribute('aria-hidden', 'true'); mate.append($('.bug').cloneNode(true)); mate.querySelector('defs').remove(); $('.score').append(mate); const faces = $$('.bug');
+const act = (el, name, ms) => { el.classList.remove(name); void el.getBoundingClientRect(); el.classList.add(name); clearTimeout(el[name]); el[name] = setTimeout(() => el.classList.remove(name), ms); };
+const watched = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('away', !e.isIntersecting))); faces.forEach(f => watched.observe(f));
+const gaze = (x, y) => faces.forEach(f => { if (f.classList.contains('away')) return; const b = f.getBoundingClientRect(), dx = x - b.left - b.width * .27, dy = y - b.top - b.height * .5, far = Math.max(140, Math.hypot(dx, dy)); f.style.setProperty('--lx', (dx / far).toFixed(2)); f.style.setProperty('--ly', (dy / far).toFixed(2)); });
+let looking = 0; addEventListener('pointermove', e => { if (looking || quiet.matches) return; looking = requestAnimationFrame(() => { looking = 0; gaze(e.clientX, e.clientY); }); }, { passive: true });
+const blink = () => { if (!quiet.matches) faces.forEach(f => act(f, 'blink', 150)); setTimeout(blink, 3000 + Math.random() * 2000); }; setTimeout(blink, 2200);
+/* one hop for each part it breaks: the picture, the price, the button */
+let bites = []; const mend = () => { bites.forEach(clearTimeout); ground.classList.remove('b0', 'b1', 'b2'); };
+const gnaw = wait => { bites = [0, 1, 2].flatMap(i => [setTimeout(() => act(bug, 'hop', 560), wait + i * 1300), setTimeout(() => ground.classList.add(`b${i}`), wait + i * 1300 + 420)]); };
+if (quiet.matches) ground.classList.add('b0', 'b1', 'b2'); else gnaw(1500);
+let smashed = 0; bug.addEventListener('click', () => { mend(); smashed++; if (!quiet.matches) { bug.classList.remove('hop'); act(bug, 'squashed', 1500); gnaw(4500); } $('#hint').textContent = smashed === 1 ? t('Smashed. Bugs come back, so keep testing.') : t('Smashed {n} times.', smashed); });
 
 /* the broken shop: tap a bug to fix it */
 const FIXES = { cart: 'The cart now keeps what shoppers add.', image: 'The kurta has its picture back.', price: 'The price shows again.', sizes: 'All four sizes now fit on the screen.', link: 'The size guide opens again.' };
@@ -74,9 +71,10 @@ function drawPops(dt) {
 function fix(name, wait = 0) {
   if (fixed.has(name)) return; fixed.add(name); $$(`[data-bug="${name}"]`).forEach(el => el.classList.add('done')); if (name === 'cart') $('.count span').textContent = '1';
   const n = TOTAL - fixed.size; count(n); play.classList.toggle('won', !n); all.textContent = t(n ? 'Fix them all' : 'Break it again'); say.textContent = t(n ? FIXES[name] : 'bugs left. Now let me look at yours.'); pop($(name === 'cart' ? '.add' : `[data-bug="${name}"]`), wait);
+  mate.classList.toggle('beaten', !n); if (n) { act(mate, 'hop', 560); act(mate.firstChild, 'wince', 520); }
   if (!n) window.SHARDS?.swap($('.orbit'), 'badge'); else if (!wait) window.SHARDS?.burst(.8);
 }
-function reset() { fixed.clear(); $$('.done').forEach(el => el.classList.remove('done')); $('.count span').textContent = '0'; play.classList.remove('won'); all.textContent = t('Fix them all'); say.textContent = t('bugs left to fix.'); count(TOTAL); window.SHARDS?.swap($('.orbit'), 'ring'); }
+function reset() { fixed.clear(); $$('.done').forEach(el => el.classList.remove('done')); $('.count span').textContent = '0'; play.classList.remove('won'); mate.classList.remove('beaten'); all.textContent = t('Fix them all'); say.textContent = t('bugs left to fix.'); count(TOTAL); window.SHARDS?.swap($('.orbit'), 'ring'); }
 $$('[data-bug]').forEach(el => el.addEventListener('click', () => fix(el.dataset.bug)));
 /* the buttons change places when the last bug is fixed, so the second half of a double tap must do nothing */
 let settled = -1e9; const early = e => { if (performance.now() - settled > 600) return false; e.preventDefault(); e.stopPropagation(); return true; };
