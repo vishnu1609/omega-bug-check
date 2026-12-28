@@ -32,25 +32,24 @@ const read = () => { const max = root.scrollHeight - innerHeight; bar.style.setP
 addEventListener('scroll', read, { passive: true }); read();
 
 /* the 3D is the heaviest part and only decorates the sections below, so it loads last. Without a graphics chip, or for people saving data or asking for less motion, it stays off. */
-const flat = () => { root.classList.remove('soon'); root.classList.add('flat'); };
+const flat = () => { root.classList.remove('soon'); root.classList.add('flat'); dispatchEvent(new Event('no-shards')); };
 root.classList.add('soon'); addEventListener('shards-lost', flat); addEventListener('shards-ready', () => root.classList.remove('soon'));
 const load3D = () => { const s = document.createElement('script'); s.src = 'shards.js'; s.onerror = flat; document.body.append(s); };
 /* first ask, in the background, whether there is a graphics chip: on a computer without one, even asking can freeze the page for seconds */
 const add3D = () => { let done = false; const go = chip => { if (done) return; done = true; if (chip === 'no') flat(); else load3D(); }; if (window.KEEP3D || !window.Worker || !window.OffscreenCanvas || location.protocol === 'file:') return go('unsure'); try { const w = new Worker('probe.js'); w.onmessage = e => { go(e.data); w.terminate(); }; w.onerror = () => go('unsure'); setTimeout(() => go('no'), 8000); } catch { go('unsure'); } };
 if (navigator.connection?.saveData || quiet.matches) flat(); else { const later = () => (window.requestIdleCallback ?? (f => setTimeout(f, 200)))(add3D, { timeout: 2000 }); if (document.readyState === 'complete') later(); else addEventListener('load', later); }
 
-/* the bug: it blinks, watches the pointer, breaks the shop page it stands on, and can be smashed. A second one stands by the score. */
-const bug = $('#bug'), ground = $('.ground'), mate = document.createElement('span'); mate.className = 'mate'; mate.setAttribute('aria-hidden', 'true'); mate.append($('.bug').cloneNode(true)); mate.querySelector('defs').remove(); $('.score').append(mate); const faces = $$('.bug');
+/* the beetle walks over the shop page and breaks it, and can be smashed. shards.js does the walking; without 3D a still picture stands in and the page breaks by the clock. A second one stands by the score. */
+const bug = $('#bug'), ground = $('.ground'), mate = document.createElement('span'); mate.className = 'mate'; mate.setAttribute('aria-hidden', 'true'); mate.append($('.still').cloneNode()); mate.firstChild.className = ''; $('.score').append(mate);
 const act = (el, name, ms) => { el.classList.remove(name); void el.getBoundingClientRect(); el.classList.add(name); clearTimeout(el[name]); el[name] = setTimeout(() => el.classList.remove(name), ms); };
-const watched = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('away', !e.isIntersecting))); faces.forEach(f => watched.observe(f));
-const gaze = (x, y) => faces.forEach(f => { if (f.classList.contains('away')) return; const b = f.getBoundingClientRect(), dx = x - b.left - b.width * .27, dy = y - b.top - b.height * .5, far = Math.max(140, Math.hypot(dx, dy)); f.style.setProperty('--lx', (dx / far).toFixed(2)); f.style.setProperty('--ly', (dy / far).toFixed(2)); });
-let looking = 0; addEventListener('pointermove', e => { if (looking || quiet.matches) return; looking = requestAnimationFrame(() => { looking = 0; gaze(e.clientX, e.clientY); }); }, { passive: true });
-const blink = () => { if (!quiet.matches) faces.forEach(f => act(f, 'blink', 150)); setTimeout(blink, 3000 + Math.random() * 2000); }; setTimeout(blink, 2200);
-/* one hop for each part it breaks: the picture, the price, the button */
 let bites = []; const mend = () => { bites.forEach(clearTimeout); ground.classList.remove('b0', 'b1', 'b2'); };
-const gnaw = wait => { bites = [0, 1, 2].flatMap(i => [setTimeout(() => act(bug, 'hop', 560), wait + i * 1300), setTimeout(() => ground.classList.add(`b${i}`), wait + i * 1300 + 420)]); };
-if (quiet.matches) ground.classList.add('b0', 'b1', 'b2'); else gnaw(1500);
-let smashed = 0; bug.addEventListener('click', () => { mend(); smashed++; if (!quiet.matches) { bug.classList.remove('hop'); act(bug, 'squashed', 1500); gnaw(4500); } $('#hint').textContent = smashed === 1 ? t('Smashed. Bugs come back, so keep testing.') : t('Smashed {n} times.', smashed); });
+const gnaw = wait => { bites.forEach(clearTimeout); bites = [0, 1, 2].map(i => setTimeout(() => ground.classList.add(`b${i}`), wait + i * 1300)); };
+addEventListener('shards-bite', e => ground.classList.add(`b${e.detail}`)); addEventListener('no-shards', () => { if (!quiet.matches) gnaw(1500); });
+if (quiet.matches) ground.classList.add('b0', 'b1', 'b2'); else if (root.classList.contains('flat')) gnaw(1500);
+/* drag to turn, tap to smash */
+let smashed = 0, from = null, moved = 0; bug.addEventListener('pointerdown', e => { from = e.clientX; moved = 0; }); for (const n of ['pointerup', 'pointercancel']) addEventListener(n, () => { from = null; });
+addEventListener('pointermove', e => { if (from === null) return; const d = e.clientX - from; from = e.clientX; moved += Math.abs(d); window.SHARDS?.spin(d * .008); }, { passive: true });
+bug.addEventListener('click', e => { if (e.detail && moved > 8) return; mend(); smashed++; if (window.SHARDS) window.SHARDS.smash(); else if (!quiet.matches) { act(bug, 'squashed', 1500); if (root.classList.contains('flat')) gnaw(4500); } $('#hint').textContent = smashed === 1 ? t('Smashed. Bugs come back, so keep testing.') : t('Smashed {n} times.', smashed); });
 
 /* the broken shop: tap a bug to fix it */
 const FIXES = { cart: 'The cart now keeps what shoppers add.', image: 'The kurta has its picture back.', price: 'The price shows again.', sizes: 'All four sizes now fit on the screen.', link: 'The size guide opens again.' };
@@ -64,7 +63,7 @@ const says = () => say.classList.toggle('ok', fixed.size > 0);
 function fix(name) {
   if (fixed.has(name)) return; fixed.add(name); $$(`[data-bug="${name}"]`).forEach(el => { el.classList.remove('broke'); el.classList.add('done'); }); if (name === 'cart') $('.count span').textContent = '1';
   const n = TOTAL - fixed.size; count(n); play.classList.toggle('won', !n); all.textContent = t(n ? 'Fix them all' : 'Break it again'); say.textContent = t(n ? FIXES[name] : 'bugs left. Now let me look at yours.'); says();
-  mate.classList.toggle('beaten', !n); if (n) { act(mate, 'hop', 560); act(mate.firstChild, 'wince', 520); } else { retitle(t('This shop works now')); shape('badge'); }
+  mate.classList.toggle('beaten', !n); if (n) { act(mate, 'hop', 560); } else { retitle(t('This shop works now')); shape('badge'); }
 }
 /* each part breaks in turn, so the eye can follow it */
 function reset() { fixed.clear(); $$('.done').forEach((el, i) => { el.style.setProperty('--n', i); el.classList.remove('done'); act(el, 'broke', 900); }); $('.count span').textContent = '0'; play.classList.remove('won'); mate.classList.remove('beaten'); act(mate, 'hop', 560); all.textContent = t('Fix them all'); say.textContent = t('bugs left to fix.'); says(); count(TOTAL); retitle(BROKEN); shape('ring'); }

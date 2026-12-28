@@ -16,7 +16,7 @@ window.WORDS = {
  "Your shop's address": "మీ షాప్ వెబ్‌సైట్ అడ్రస్",
  "Get a free check": "ఉచితంగా చెక్ చేయించండి",
  "Get my shop checked": "నా షాప్‌ను చెక్ చేయించండి",
- "A small pink bug. Press to smash it.": "చిన్న గులాబీ రంగు పురుగు. పగలగొట్టడానికి నొక్కండి.",
+ "A beetle made of shards. Press to smash it.": "ముక్కలతో చేసిన పురుగు. పగలగొట్టడానికి నొక్కండి.",
  "Tap the bug to smash it.": "పురుగును పగలగొట్టడానికి నొక్కండి.",
  "Smashed. Bugs come back, so keep testing.": "పగిలిపోయింది. తప్పులు మళ్ళీ వస్తాయి, అందుకే పరీక్షిస్తూ ఉండండి.",
  "Smashed {n} times.": "{n} సార్లు పగలగొట్టారు.",

@@ -16,7 +16,7 @@ window.WORDS = {
  "Your shop's address": "आपकी दुकान की वेबसाइट का पता",
  "Get a free check": "मुफ़्त जाँच कराएँ",
  "Get my shop checked": "मेरी दुकान की जाँच कराएँ",
- "A small pink bug. Press to smash it.": "एक छोटा गुलाबी कीड़ा। तोड़ने के लिए दबाएँ।",
+ "A beetle made of shards. Press to smash it.": "टुकड़ों से बना एक कीड़ा। तोड़ने के लिए दबाएँ।",
  "Tap the bug to smash it.": "कीड़े को तोड़ने के लिए दबाएँ।",
  "Smashed. Bugs come back, so keep testing.": "टूट गया। गड़बड़ियाँ लौट आती हैं, इसलिए जाँचते रहें।",
  "Smashed {n} times.": "{n} बार तोड़ा।",
