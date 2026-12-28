@@ -2,6 +2,8 @@
 window.t ??= (words, n) => words.replace('{n}', n);
 const $ = q => document.querySelector(q), $$ = q => [...document.querySelectorAll(q)], root = document.documentElement, quiet = matchMedia('(prefers-reduced-motion: reduce)');
 root.classList.add('js');
+/* links glide only once the visitor has touched the page: before that, the browser is putting back the place they left, and that must not race past the whole page */
+for (const e of ['pointerdown', 'keydown', 'click']) addEventListener(e, () => root.classList.add('glide'), { capture: true, once: true });
 
 /* a chosen language: swap every phrase that lang/ knows, before anything else touches the words */
 if (window.LANG && window.WORDS) {

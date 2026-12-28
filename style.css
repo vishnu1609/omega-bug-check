@@ -1,6 +1,6 @@
 /* the FORGE family: near-black, heavy condensed type, ice blue for action, rose only for what is broken */
 :root { --bg:#050506; --panel:#101114; --ink:#f3f4f8; --soft:#b7bbc6; --ice:#5cb8eb; --rose:#f24d94; --rail:92px; /* on a wide screen the margins grow, so text and picture stay together */ --gap:max(clamp(20px,3vw,48px),calc((100vw - var(--rail) - 1400px)/2)); /* one curve and three lengths for everything that moves */ --ease:cubic-bezier(.22,1,.36,1); --fast:.2s; --mid:.35s; --slow:.45s; --disp:"Barlow Condensed","Barlow Stand-in",Impact,sans-serif; }
-*,*::before,*::after { box-sizing:border-box; } html { overflow-x:clip; background:var(--bg); scroll-behavior:smooth; -webkit-text-size-adjust:100%; } body { margin:0; color:var(--ink); font:400 18px/1.5 "Space Grotesk","Grotesk Stand-in",system-ui,sans-serif; -webkit-font-smoothing:antialiased; overflow-x:clip; }
+*,*::before,*::after { box-sizing:border-box; } html { overflow-x:clip; background:var(--bg); -webkit-text-size-adjust:100%; } .glide { scroll-behavior:smooth; } body { margin:0; color:var(--ink); font:400 18px/1.5 "Space Grotesk","Grotesk Stand-in",system-ui,sans-serif; -webkit-font-smoothing:antialiased; overflow-x:clip; }
 h1,h2,h3,p,ol,ul,figure { margin:0; padding:0; } ol,ul { list-style:none; } button,input { font:inherit; color:inherit; } button { background:none; border:0; padding:0; cursor:pointer; } img,video { display:block; max-width:100%; height:auto; } a { color:inherit; } [hidden] { display:none!important; }
 :focus-visible { outline:3px solid var(--ice); outline-offset:4px; } /* on the white shop only a dark ring shows */ .shop :focus-visible { outline-color:#0b3d5c; outline-offset:2px; } ::selection { background:var(--ice); color:#08090b; }
 .skip { position:fixed; z-index:9; left:12px; top:12px; transform:translateY(calc(-100% - 40px)); padding:14px 20px; border-radius:10px; background:var(--ink); color:#08090b; font-weight:500; } .skip:focus { transform:none; } main:focus { outline:none; }
@@ -85,7 +85,7 @@ footer { padding:34px var(--gap) 44px; display:flex; flex-wrap:wrap; gap:8px 40p
 }
 .said { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
 .word { display:inline-block; white-space:nowrap; }
-@media (prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } *,*::before,*::after { animation:none!important; transition:none!important; } .tilt,.film .tilt,.page { transform:none; } }
+@media (prefers-reduced-motion:reduce) { html,.glide { scroll-behavior:auto; } *,*::before,*::after { animation:none!important; transition:none!important; } .tilt,.film .tilt,.page { transform:none; } }
 
 @media (max-width:900px) {
   :root { --rail:0px; } body { padding-bottom:76px; font-size:17px; } .rail { inset:auto 0 0 0; width:auto; height:calc(70px + env(safe-area-inset-bottom)); padding:0 6px env(safe-area-inset-bottom); flex-direction:row; justify-content:space-around; gap:0; } .rail .logo { display:none; } .rail a { width:auto; min-width:64px; padding:8px 6px; } .rail .main { margin:0; padding-inline:16px; } .track { inset:0 0 auto 0; width:auto; height:3px; } .track i { transform:scaleX(var(--read,0)); transform-origin:left; }
