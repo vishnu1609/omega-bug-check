@@ -169,7 +169,7 @@ function draw(now) {
 let frame = 0; const loop = now => { draw(now); frame = gone || calm.matches ? 0 : requestAnimationFrame(loop); }, wake = () => { if (!frame && !gone && !document.hidden) { last = performance.now(); frame = requestAnimationFrame(loop); } };
 document.addEventListener('visibilitychange', () => { if (document.hidden) { cancelAnimationFrame(frame); frame = 0; } else wake(); });
 addEventListener('scroll', wake, { passive: true }); for (const e of ['wheel', 'touchstart']) addEventListener(e, () => { lead = 0; }, { passive: true }); addEventListener('resize', () => { size(); wake(); });
-addEventListener('pointermove', e => { ptr.x = e.clientX / W * 2 - 1; ptr.y = e.clientY / H * 2 - 1; }, { passive: true });
+addEventListener('pointermove', e => { ptr.x = e.clientX / W * 2 - 1; ptr.y = max(innerWidth <= 900 ? 0 : -1, e.clientY / H * 2 - 1); }, { passive: true });
 canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); cancelAnimationFrame(frame); frame = -1; lost(); });
 const API = { now() { const { a, b, t } = where(); return t < .5 ? a.n : b.n; }, spin(v) { drag += v; }, smash() { if (calm.matches) return; again(); crawl.wait = 1.6; push = 3.1; wake(); },
   /* turn the shape standing at an element into another one */
