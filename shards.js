@@ -126,7 +126,7 @@ new ResizeObserver(() => { measure(); wake(); }).observe(document.querySelector(
 const quiet = () => { quietNow.fill(-9999); let k = 0; for (const b of quietAt) if (k < 8 && b[3] > scrollY && b[1] < scrollY + H) quietNow.set([b[0], b[1] - scrollY, b[2], b[3] - scrollY], 4 * k++); return quietNow; };
 
 /* the beetle walks to the picture, the price and the button of the page below it, and breaks each. Units: 1 is the beetle's own scale. The page is drawn by style.css (.ground), which uses the same sizes. */
-const ground = (w, h) => { const wide = innerWidth <= 900 || w >= h * 1.25; return { wide, s: wide ? min(h, w * .77) : min(w, h) }; };
+const ground = (w, h) => { const wide = innerWidth <= 900 || w >= h * 1.25; return { wide, s: innerWidth <= 900 ? min(h * .92, w * .77) : wide ? min(h, w * .77) : min(w, h) }; };
 const BITES = { tall: [[0, .42], [-.42, -.42], [.18, -.84]], wide: [[-.66, .02], [.62, .20], [.62, -.42]] }, ROAM = { tall: [[.68, .62], [.62, -.20]], wide: [[.02, .60], [1.12, .50]] }, REST = { x: .12, y: 0, h: .5 }, crawl = { ...REST, i: -1, wait: 0, v: 0 };
 const again = () => { Object.assign(crawl, { x: .95, y: 1.05, h: 2.3, i: 0, wait: .4, v: 0 }); };
 function walkOn(dt, st) {
