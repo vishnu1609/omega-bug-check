@@ -60,7 +60,7 @@ const count = n => { left.textContent = n; left.classList.remove('hit'); void le
 /* the big heading tells the truth too: broken, then working */
 const title = $('.play h2'), BROKEN = title.querySelector('.said').textContent, retitle = text => { if (title.querySelector('.said').textContent === text) return; dress(title, text); act(title, 'fresh', 400); };
 /* the shards make a tick beside the phone. On a small screen there is no room beside it, and a tick over the shop would hide what was mended. */
-const shape = name => window.SHARDS?.swap($('.orbit'), name === 'ring' || innerWidth > 900 ? name : 'halo');
+const shape = name => { const el = $('.orbit'), to = name === 'ring' || innerWidth > 900 ? name : 'halo'; if (window.SHARDS) window.SHARDS.swap(el, to); else el.dataset.shape = to; /* 3D may stop half way */ };
 const says = () => say.classList.toggle('ok', fixed.size > 0);
 function fix(name, last = true) {
   if (fixed.has(name)) return; fixed.add(name); $$(`[data-bug="${name}"]`).forEach(el => { el.classList.remove('broke'); el.classList.add('done'); }); if (name === 'cart') $('.count span').textContent = '1';
