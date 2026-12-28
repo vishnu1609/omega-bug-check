@@ -60,9 +60,9 @@ const title = $('.play h2'), BROKEN = title.querySelector('.said').textContent, 
 /* the shards make a tick beside the phone. On a small screen there is no room beside it, and a tick over the shop would hide what was mended. */
 const shape = name => window.SHARDS?.swap($('.orbit'), name === 'ring' || innerWidth > 900 ? name : 'halo');
 const says = () => say.classList.toggle('ok', fixed.size > 0);
-function fix(name) {
+function fix(name, last = true) {
   if (fixed.has(name)) return; fixed.add(name); $$(`[data-bug="${name}"]`).forEach(el => { el.classList.remove('broke'); el.classList.add('done'); }); if (name === 'cart') $('.count span').textContent = '1';
-  const n = TOTAL - fixed.size; count(n); play.classList.toggle('won', !n); all.textContent = t(n ? 'Fix them all' : 'Break it again'); say.textContent = t(n ? FIXES[name] : 'bugs left. Now let me look at yours.'); says();
+  if (!last) return; /* fixing them all changes the words once, not five times */ const n = TOTAL - fixed.size; count(n); play.classList.toggle('won', !n); all.textContent = t(n ? 'Fix them all' : 'Break it again'); say.textContent = t(n ? FIXES[name] : 'bugs left. Now let me look at yours.'); says();
   mate.classList.toggle('beaten', !n); if (n) { act(mate, 'hop', 560); } else { retitle(t('This shop works now')); shape('badge'); }
 }
 /* each part breaks in turn, so the eye can follow it */
@@ -70,14 +70,20 @@ function reset() { fixed.clear(); $$('.done').forEach((el, i) => { el.style.setP
 $$('[data-bug]').forEach(el => el.addEventListener('click', () => fix(el.dataset.bug)));
 /* the buttons change places when the last bug is fixed, so the second half of a double tap must do nothing */
 let settled = -1e9; const early = e => { if (performance.now() - settled > 600) return false; e.preventDefault(); e.stopPropagation(); return true; };
-all.addEventListener('click', e => { if (early(e)) return; settled = performance.now(); if (fixed.size === TOTAL) reset(); else [...Object.keys(FIXES)].filter(n => !fixed.has(n)).forEach(fix); });
+all.addEventListener('click', e => { if (early(e)) return; settled = performance.now(); if (fixed.size === TOTAL) reset(); else Object.keys(FIXES).filter(n => !fixed.has(n)).forEach((n, i, l) => fix(n, i === l.length - 1)); });
 $('.next').addEventListener('click', e => { if (!early(e)) window.SHARDS?.lead(); });
 
 /* the sample report: only the names change the page. A tap on the picture enlarges it. The old page is gone before the new one shows, so words never lie on words. */
 const wheel = $('#wheel'), cards = $$('#wheel figure'), names = $$('.names button'), fact = $('#fact'); let now = 0; const grow = $('.grow'), big = $('#big');
 function turn(i) { const to = (i + cards.length) % cards.length; wheel.style.setProperty('--way', to < now ? -1 : 1); now = to; cards.forEach((c, k) => { c.classList.toggle('now', k === now); c.setAttribute('aria-hidden', String(k !== now)); }); names.forEach((b, k) => b.setAttribute('aria-pressed', String(k === now))); fact.textContent = names[now].dataset.fact; }
 names.forEach((b, i) => b.addEventListener('click', () => turn(i))); turn(0);
-if (big.showModal) { grow.hidden = false; wheel.classList.add('can'); wheel.addEventListener('click', () => { const from = cards[now].querySelector('img'), to = big.querySelector('img') ?? big.appendChild(new Image()); to.src = from.currentSrc || from.src; to.alt = from.alt; big.showModal(); }); big.addEventListener('click', () => big.close()); }
+if (big.showModal) { grow.hidden = false; wheel.classList.add('can'); wheel.addEventListener('click', () => { const from = cards[now].querySelector('img'), to = big.querySelector('img') ?? big.appendChild(new Image()); to.src = from.currentSrc || from.src; to.alt = from.alt; big.showModal(); }); /* it fades out the way it came in */
+  const shut = () => { if (quiet.matches) return big.close(); if (big.classList.contains('out')) return; big.classList.add('out'); setTimeout(() => { big.close(); big.classList.remove('out'); }, 180); };
+  big.addEventListener('click', shut); big.addEventListener('cancel', e => { if (!quiet.matches) { e.preventDefault(); shut(); } }); }
+
+/* a question slides open and shut, and can turn round half way. Without this it simply opens. */
+$$('details').forEach(d => { const head = d.querySelector('summary'); let run; head.addEventListener('click', e => { if (quiet.matches || !d.animate) return; e.preventDefault(); const from = d.offsetHeight, open = !d.open || d.classList.contains('shutting'); run?.cancel(); d.open = true; d.classList.toggle('shutting', !open); d.classList.add('moving');
+  run = d.animate({ height: [`${from}px`, `${open ? d.offsetHeight : head.offsetHeight}px`] }, { duration: 280, easing: 'cubic-bezier(.22,.8,.3,1)' }); run.onfinish = () => { d.open = open; d.classList.remove('shutting', 'moving'); }; }); });
 
 /* the cart film plays only while it is on screen, and never by itself for people who asked for less motion */
 const film = $('.film video'), toggle = $('.toggle'); let wanted = !quiet.matches, visible = false;
