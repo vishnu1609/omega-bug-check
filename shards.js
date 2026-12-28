@@ -45,6 +45,14 @@ function report() {
 }
 function tick() { const P = [[-.86, .02], [-.62, .26], [-.24, -.12], [.62, .76], [.86, .52], [-.24, -.60]], inside = (x, y) => { let r = false; for (let i = 0, j = 5; i < 6; j = i++) { const [a, b] = P[i], [c, d] = P[j]; if (b > y !== d > y && x < (c - a) * (y - b) / (d - b) + a) r = !r; } return r; };
   return [[70, () => { const x = random() * 1.8 - .9, y = random() * 1.5 - .66, f = random() < .8 ? 1 : -1; return inside(x, y) ? { p: [x, y, f * .13], n: [0, 0, f], c: random() < .16 ? WHITE : ICE, s: 1 } : null; }], [30, () => { const i = random() * 6 | 0, a = P[i], b = P[(i + 1) % 6], t = random(), n = unit([a[1] - b[1], b[0] - a[0], 0]).map(v => -v); return { p: [mix(a[0], b[0], t), mix(a[1], b[1], t), random() * .26 - .13], n, c: WHITE, s: .8 }; }]]; }
+/* the glass I look through, with a bug caught in it */
+function lens() {
+  const X = -.22, Y = .24, at = (a, r, z = 0) => [X + cos(a) * r, Y + sin(a) * r, z], out = [[34, tube(Array.from({ length: 49 }, (_, i) => at(i / 24 * PI, .66)), .085, WHITE, undefined, .9)], [7, tube(Array.from({ length: 49 }, (_, i) => at(i / 24 * PI, .555, .05)), .02, ICE, undefined, .6)]];
+  out.push([5, tube([at(-PI / 4, .72), at(-PI / 4, .90)], .07, GREY, undefined, .8)], [20, tube([at(-PI / 4, .90), at(-PI / 4, 1.52)], .125, ICE)]);
+  out.push([9, ball([X, Y - .05, 0], [.17, .24, .12], ROSE, p => abs(p[0] - X) > .014, .7)], [3, ball([X, Y + .22, 0], [.10, .08, .08], WHITE, undefined, .6)]);
+  for (const k of [-1, 1]) for (const [y, u, v] of [[.10, .12, .20], [-.04, .0, -.03], [-.16, -.14, -.26]]) out.push([1.5, tube([[X + k * .13, Y + y, 0], [X + k * .27, Y + (y + u) / 2 + .02, .05], [X + k * .36, Y + v, -.02]], .016, GREY, undefined, .5)]);
+  return out;
+}
 function words(text, front = () => random() < .2 ? GREY : WHITE, rim = ICE) {
   const c = document.createElement('canvas'), x = c.getContext('2d', { willReadFrequently: true }); c.width = 700; c.height = 460; x.font = '900 480px "Barlow Condensed", sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(text, 350, 250); const d = x.getImageData(0, 0, 700, 460).data, on = (a, b) => d[((b | 0) * 700 + (a | 0)) * 4 + 3] > 128, put = (a, b, z) => [(a - 350) / 230, (230 - b) / 230, z];
   return [[74, () => { const a = random() * 700, b = random() * 460, f = random() < .82 ? 1 : -1; return on(a, b) ? { p: put(a, b, f * .16), n: [0, 0, f], c: front(), s: 1 } : null; }], [26, () => { const a = random() * 690 + 5, b = random() * 450 + 5; if (!on(a, b)) return null; const nx = on(a - 4, b) - on(a + 4, b), ny = on(a, b + 4) - on(a, b - 4); return nx || ny ? { p: put(a, b, random() * .32 - .16), n: unit([nx, ny, 0]), c: rim, s: .8 } : null; }]];
@@ -54,7 +62,7 @@ const ring = (some = ROSE) => [[1, () => { const a = random() * PI * 2, r = 1.16
 const floor = () => [[1, () => { const x = random() * 6 - 3, z = random() * 3.4 - 2.2; return { p: [x, -.98 + sin(x * 2.1 + z) * .10 + cos(z * 2.7) * .08, z], n: unit([.2 * sin(x * 9), 1, .5]), c: random() < .12 ? ICE : DIM, s: .55 }; }]];
 
 /* yaw, pitch, roll at rest; sway is how far it swings; size 1 fills the stage */
-const SHAPES = { bug: { make: beetle, yaw: -.12, pitch: -.61, roll: 0, sway: 0, size: .46 }, ring: { make: ring, yaw: 0, pitch: .34, roll: .12, sway: 0, spin: .35, size: .52 }, halo: { make: () => ring(WHITE), yaw: 0, pitch: .34, roll: .12, sway: 0, spin: .35, size: .52 }, floor: { make: floor, yaw: 0, pitch: .12, roll: 0, sway: .05, size: .42 }, cart: { make: cart, yaw: -.55, pitch: .26, roll: 0, sway: .40, size: .46 }, report: { make: report, yaw: -.42, pitch: .10, roll: .05, sway: .26, size: .46 }, price: { make: () => words('₹0'), yaw: -.32, pitch: .08, roll: 0, sway: .30, size: .41 }, tick: { make: tick, yaw: -.4, pitch: .1, roll: 0, sway: .42, size: .50 } };
+const SHAPES = { bug: { make: beetle, yaw: -.12, pitch: -.61, roll: 0, sway: 0, size: .46 }, ring: { make: ring, yaw: 0, pitch: .34, roll: .12, sway: 0, spin: .35, size: .52 }, halo: { make: () => ring(WHITE), yaw: 0, pitch: .34, roll: .12, sway: 0, spin: .35, size: .52 }, floor: { make: floor, yaw: 0, pitch: .12, roll: 0, sway: .05, size: .42 }, cart: { make: cart, yaw: -.55, pitch: .26, roll: 0, sway: .40, size: .46 }, report: { make: report, yaw: -.42, pitch: .10, roll: .05, sway: .26, size: .46 }, price: { make: () => words('₹0'), yaw: -.32, pitch: .08, roll: 0, sway: .30, size: .41 }, tick: { make: tick, yaw: -.4, pitch: .1, roll: 0, sway: .42, size: .50 }, lens: { make: lens, yaw: -.3, pitch: .08, roll: 0, sway: .36, size: .47 } };
 /* the tick beside the mended phone: same shards, smaller, clear of the shop's words */
 SHAPES.badge = { ...SHAPES.tick, of: 'tick', size: .165, dx: .41, dy: .20 }; const cut = n => SHAPES[n] && SHAPES[SHAPES[n].of ?? n];
 const seeds = new Float32Array(N * 4); for (let i = 0; i < N * 4; i++) seeds[i] = random();
@@ -138,8 +146,8 @@ function walkOn(dt, st) {
 }
 function where() {
   const r = stages.map(s => { const b = s.getBoundingClientRect(); return { el: s, n: s.dataset.shape, x: b.left + b.width / 2 + (SHAPES[s.dataset.shape].dx ?? 0) * min(b.width, b.height), y: b.top + b.height / 2, dy: (SHAPES[s.dataset.shape].dy ?? 0) * min(b.width, b.height), w: b.width, h: b.height, s: s.id === 'bug' ? ground(b.width, b.height).s : min(b.width, b.height), a: Number(s.dataset.alpha ?? 1) }; }).filter(s => s.s > 0), m = H * .5; /* a stage hidden at this screen size has no place, so it is left out */
-  /* on the way to the form the tick flies along instead of turning into every shape it passes */
-  if (lead) { const e = r.find(s => s.n === 'tick'), y = e && clamp(e.y, H * .28, H * .72); if (!e || y === e.y || performance.now() > lead) lead = 0; else return { a: { ...e, y }, b: { ...e, y }, t: 0 }; }
+  /* on the way to the form the tick flies along instead of turning into every shape it passes, and becomes the glass as it lands */
+  if (lead) { const e = r.find(s => s.n === 'lens'), y = e && clamp(e.y, H * .28, H * .72); if (!e || y === e.y || performance.now() > lead) lead = 0; else return { a: { ...e, n: 'tick', y }, b: { ...e, y }, t: ease(1 - clamp((e.y - y) / (H * .8))) }; }
   let i = 0; while (i < r.length - 1 && r[i + 1].y < m) i++; if (r[0].y > m || i === r.length - 1) return { a: r[i], b: r[i], t: 0 };
   const k = (m - r[i].y) / (r[i + 1].y - r[i].y), t = ease(clamp(small ? (k - .4) / .24 : (k - .28) / .44)); return t > .999 ? { a: r[i + 1], b: r[i + 1], t: 0 } : { a: r[i], b: r[i + 1], t };
 }
